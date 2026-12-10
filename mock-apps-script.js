@@ -2,7 +2,7 @@
   if (typeof window.google !== 'undefined' && window.google.script) return;
 
   // ដាក់ Web App URL (/exec) របស់អ្នកនៅត្រង់នេះ៖
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxol-3cAnDFOFvZdkk99X7qcRaxRGsOlfQgC_3C0qj3eyE6kMPl77in1cjjT6-0am1Iyg/exec';
+  const WEB_APP_URL = process.env.WEB_BASE_URL;
 
   let state = {
     offices: [],
