@@ -1,8 +1,25 @@
 (function () {
   if (typeof window.google !== 'undefined' && window.google.script) return;
 
-  // ដាក់ Web App URL (/exec) របស់អ្នកនៅត្រង់នេះ៖
-  const WEB_APP_URL = process.env.WEB_BASE_URL;
+  // ដាក់ Web App URL (/exec) របស់អ្នកនៅត្រង់នេះ (fallback សម្រាប់ប្រើ local ពេលមិនមាន /api/config)៖
+  const DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxol-3cAnDFOFvZdkk99X7qcRaxRGsOlfQgC_3C0qj3eyE6kMPl77in1cjjT6-0am1Iyg/exec';
+  let resolvedWebAppUrl = '';
+
+  async function getWebAppUrl() {
+    if (resolvedWebAppUrl) return resolvedWebAppUrl;
+    try {
+      const res = await fetch('/api/config', { cache: 'no-store' });
+      if (res.ok) {
+        const cfg = await res.json();
+        if (cfg && cfg.webAppUrl) {
+          resolvedWebAppUrl = cfg.webAppUrl;
+          return resolvedWebAppUrl;
+        }
+      }
+    } catch (_) {}
+    resolvedWebAppUrl = DEFAULT_WEB_APP_URL;
+    return resolvedWebAppUrl;
+  }
 
   let state = {
     offices: [],
@@ -12,21 +29,23 @@
   };
 
   async function requestGet(paramsObj) {
-    if (!WEB_APP_URL || WEB_APP_URL.includes('YOUR_WEB_APP_URL_HERE')) {
+    const webAppUrl = await getWebAppUrl();
+    if (!webAppUrl || webAppUrl.includes('YOUR_WEB_APP_URL_HERE')) {
       throw new Error('សូមដាក់ Web App URL (/exec) ពិតរបស់អ្នកក្នុង WEB_APP_URL ជាមុនសិន។');
     }
     const qs = new URLSearchParams(paramsObj).toString();
-    const res = await fetch(`${WEB_APP_URL}?${qs}`);
+    const res = await fetch(`${webAppUrl}?${qs}`);
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Failed to fetch from Sheet');
     return data;
   }
 
   async function requestPost(action, payload) {
-    if (!WEB_APP_URL || WEB_APP_URL.includes('YOUR_WEB_APP_URL_HERE')) {
+    const webAppUrl = await getWebAppUrl();
+    if (!webAppUrl || webAppUrl.includes('YOUR_WEB_APP_URL_HERE')) {
       throw new Error('សូមដាក់ Web App URL (/exec) ពិតរបស់អ្នកក្នុង WEB_APP_URL ជាមុនសិន។');
     }
-    const res = await fetch(WEB_APP_URL, {
+    const res = await fetch(webAppUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action, data: payload })
