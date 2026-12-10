@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន - ប្រព័ន្ធកត់ត្រាការប្រជុំ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="./mock-apps-script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --primary-light: #eef5fb;
+      --accent: #d97706;
+      --gold: #facc15;
+      --success: #059669;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 76, 129, 0.05);
+      --header-h: 72px;
+      --sidebar-w: 268px;
+      --sidebar-collapsed-w: 84px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Battambang', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .moul { font-family: 'Moul', serif; font-weight: normal; }
+
+    /* ==================== MODERN LOADING OVERLAY ==================== */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 50, 86, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      animation: fadeInOverlay 0.2s ease-out;
+    }
+    .loading-box {
+      background: rgba(255, 255, 255, 0.96);
+      padding: 28px 36px;
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(9, 50, 86, 0.28);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      text-align: center;
+      max-width: 320px;
+      width: 90%;
+    }
+    .spinner-orbit {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      border-top-color: var(--primary);
+      border-right-color: var(--gold);
+      animation: spinClockwise 0.9s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+    }
+    .spinner-ring-inner {
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-bottom-color: var(--accent);
+      border-left-color: #38bdf8;
+      animation: spinCounter 1.2s linear infinite;
+    }
+    .spinner-core {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      animation: pulseCore 1.5s ease-in-out infinite;
+    }
+    .spinner-core img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+    }
+    .loading-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+    .loading-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .loading-dots::after {
+      content: '';
+      animation: dotPulse 1.4s infinite steps(4, end);
+    }
+
+    @keyframes spinClockwise { to { transform: rotate(360deg); } }
+    @keyframes spinCounter { to { transform: rotate(-360deg); } }
+    @keyframes pulseCore {
+      0%, 100% { transform: scale(0.95); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes dotPulse {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+    }
+
+    /* ==================== AUTH SCREEN ==================== */
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(135deg, #093256 0%, #0f4c81 55%, #1d6fa5 100%);
+    }
+    .auth-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+    .auth-header { text-align: center; margin-bottom: 24px; }
+    .logo-circle {
+      width: 84px; height: 84px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold); font-weight: 700; font-size: 16px;
+      overflow: hidden;
+    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .auth-header h2 { font-size: 15px; color: var(--primary); margin-bottom: 4px; }
+    .auth-header h3 { font-size: 13.5px; color: var(--primary-dark); font-weight: 700; }
+    .auth-header p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: 0.2s;
+    }
+    .auth-tab.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.1);
+    }
+
+    .pw-wrapper { position: relative; display: flex; align-items: center; width: 100%; }
+    .pw-wrapper input { padding-right: 42px !important; width: 100%; }
+    .pw-toggle-btn {
+      position: absolute; right: 10px;
+      background: transparent; border: none; cursor: pointer;
+      color: var(--muted); font-size: 16px; padding: 4px 6px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pw-toggle-btn:hover { color: var(--primary); }
+
+    .pw-strength-box { margin-top: 8px; font-size: 12px; }
+    .pw-strength-bars { display: flex; gap: 5px; height: 5px; margin-bottom: 5px; }
+    .pw-bar { flex: 1; background: #e2e8f0; border-radius: 4px; transition: 0.25s; }
+    .pw-bar.weak { background: #ef4444; }
+    .pw-bar.medium { background: #f59e0b; }
+    .pw-bar.strong { background: #10b981; }
+    .pw-strength-text { font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    .pw-checklist {
+      list-style: none; display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2px 8px; font-size: 11.5px; color: var(--muted);
+    }
+    .pw-checklist li.valid { color: var(--success); font-weight: 700; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border-radius: 10px; border: none;
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+    .w-100 { width: 100%; }
+
+    .hint-error { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
+    .link-btn {
+      background: none; border: none; color: var(--primary);
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; text-decoration: underline;
+    }
+
+    /* ==================== MODERN FIXED HEADER ==================== */
+    .app-container {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      z-index: 950;
+      background: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 2.5px solid var(--gold);
+      box-shadow: 0 2px 12px rgba(9, 50, 86, 0.18);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hamburger-btn {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+    .hamburger-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: var(--gold);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+      color: var(--primary); font-weight: 700; font-size: 11px;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-text h1 { font-size: 12.5px; color: var(--gold); line-height: 1.3; }
+    .brand-text h2 { font-size: 13.5px; font-weight: 700; color: #ffffff; line-height: 1.35; }
+
+    .user-area { display: flex; align-items: center; gap: 10px; }
+    .user-pill {
+      display: flex; align-items: center; gap: 9px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 4px 12px 4px 5px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .user-pill:hover { background: rgba(255,255,255,0.22); }
+    .avatar-sm {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--primary-dark);
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+      border: 1.5px solid #fff;
+    }
+    .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+    .user-meta { font-size: 11.5px; line-height: 1.25; }
+    .user-meta strong { display: block; font-size: 12.5px; color: #fff; }
+    .badge-role {
+      display: inline-block; padding: 0 6px; border-radius: 4px;
+      font-size: 10px; font-weight: 700;
+      background: var(--gold); color: var(--primary-dark);
+    }
+
+    /* ==================== MODERN FLOATING PILL SIDEBAR ==================== */
+    .sidebar-nav {
+      position: fixed;
+      top: calc(var(--header-h) + 14px);
+      left: 14px;
+      bottom: 14px;
+      width: calc(var(--sidebar-w) - 14px);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 900;
+      box-shadow: 0 10px 30px rgba(15, 76, 129, 0.07);
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-x: hidden;
+    }
+    .sidebar-nav.collapsed {
+      width: calc(var(--sidebar-collapsed-w) - 14px);
+      padding: 16px 8px;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 12px 6px;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .sidebar-nav.collapsed .nav-section-label {
+      opacity: 0;
+      height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .nav-btn {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      text-align: left;
+    }
+    .nav-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.22s ease;
+    }
+    .nav-icon-box svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2.1;
+    }
+    .nav-btn:hover {
+      background: #f8fafc;
+      color: var(--primary);
+    }
+    .nav-btn:hover .nav-icon-box {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--primary) 0%, #1d6fa5 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 76, 129, 0.24);
+    }
+    .nav-btn.active .nav-icon-box {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--gold);
+    }
+
+    .sidebar-status-box {
+      margin-top: auto;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef5fb 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .status-dot-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 3px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+
+    .sidebar-nav.collapsed .nav-btn {
+      justify-content: center;
+      padding: 8px;
+      gap: 0;
+    }
+    .sidebar-nav.collapsed .nav-btn .nav-label,
+    .sidebar-nav.collapsed .sidebar-status-box {
+      display: none;
+    }
+
+    /* ==================== MAIN CONTENT SHELL ==================== */
+    .main-shell {
+      margin-top: var(--header-h);
+      margin-left: calc(var(--sidebar-w) + 12px);
+      min-height: calc(100vh - var(--header-h));
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .main-shell.sidebar-collapsed {
+      margin-left: calc(var(--sidebar-collapsed-w) + 12px);
+    }
+
+    .content-area {
+      flex: 1;
+      padding: 20px 22px 22px 10px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 860px) {
+      .brand-text h1 { display: none; }
+      .user-meta { display: none; }
+      .sidebar-nav {
+        top: var(--header-h);
+        left: 0;
+        bottom: 0;
+        border-radius: 0;
+        transform: translateX(-100%);
+        width: var(--sidebar-w) !important;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.15);
+      }
+      .sidebar-nav.mobile-open {
+        transform: translateX(0);
+      }
+      .sidebar-nav.collapsed .nav-btn .nav-label,
+      .sidebar-nav.collapsed .sidebar-status-box { display: block; }
+      .sidebar-nav.collapsed .nav-btn { justify-content: flex-start; padding: 10px 12px; gap: 12px; }
+      .main-shell, .main-shell.sidebar-collapsed {
+        margin-left: 0;
+      }
+      .content-area {
+        padding: 18px 16px;
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .stat-card span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .stat-card h3 { font-size: 26px; color: var(--primary-dark); margin-top: 4px; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--primary-dark); }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f8fafc; }
+
+    .tag-office {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .app-footer {
+      background: #ffffff;
+      color: var(--muted);
+      text-align: center;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .app-footer strong {
+      color: var(--primary-dark);
+      font-size: 12px;
+    }
+    .auth-footer {
+      color: rgba(255, 255, 255, 0.88);
+      text-align: center;
+      font-size: 11.5px;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .profile-avatar-preview {
+      width: 86px; height: 86px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 3px solid var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 700; color: var(--primary);
+      overflow: hidden; margin-bottom: 10px;
+    }
+    .profile-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== MODERN LOADING OVERLAY ==================== -->
+  <div id="globalLoader" class="loading-overlay">
+    <div class="loading-box">
+      <div class="spinner-orbit">
+        <div class="spinner-ring-outer"></div>
+        <div class="spinner-ring-inner"></div>
+        <div class="spinner-core" id="loaderLogoBox">MoEYS</div>
+      </div>
+      <div class="loading-title"><span id="loaderText">កំពុងដំណើរការ</span><span class="loading-dots"></span></div>
+      <div class="loading-sub" id="loaderSubText">សូមរង់ចាំមួយភ្លែត</div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. AUTHENTICATION SCREEN ==================== -->
+  <div id="authScreen" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-circle" id="authLogoBox">MoEYS</div>
+        <h2 class="moul">ក្រសួងអប់រំ យុវជន និងកីឡា</h2>
+        <h3>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</h3>
+        <p>ប្រព័ន្ធតាមដានការប្រជុំ</p>
+      </div>
+
+      <div class="auth-tabs" id="authTabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login')">ចូលប្រើប្រាស់</div>
+        <div class="auth-tab" onclick="switchAuthTab('register')">ចុះឈ្មោះគណនីថ្មី</div>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
+          <input type="text" id="loginUser" class="form-control" placeholder="បញ្ចូល Username (ឧ. demo.admin)..." required>
+        </div>
+        <div class="form-group">
+          <label>ពាក្យសម្ងាត់ (Password)</label>
+          <div class="pw-wrapper">
+            <input type="password" id="loginPass" class="form-control" placeholder="បញ្ចូលពាក្យសម្ងាត់..." required>
+            <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('loginPass', this)" title="បង្ហាញ ឬលាក់ពាក្យសម្ងាត់">👁️</button>
+          </div>
+        </div>
+        <div style="text-align:right; margin-bottom:14px;">
+          <button type="button" class="link-btn" onclick="switchAuthTab('forgot')">ភ្លេចពាក្យសម្ងាត់?</button>
+        </div>
+        <button type="submit" id="btnLogin" class="btn btn-primary w-100">ចូលប្រព័ន្ធ</button>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>គោត្តនាម និងនាម (ឈ្មោះពេញ)</label>
+          <input type="text" id="regFullName" class="form-control" placeholder="ឧ.  ភាព អភិរក្ស" required>
+        </div>
+        <div class="form-group">
+          <label>ការិយាល័យ</label>
+          <select id="regOffice" class="form-control" required>
+            <option value="">-- ជ្រើសរើសការិយាល័យ --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>អាសយដ្ឋាន Gmail</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="example@gmail.com" required>
+        </div>
+        <div class="form-group">
+          <label>ឈ្មោះគណនី (Username - អក្សរអង់គ្លេស គ្មានដកឃ្លា)</label>
+          <input type="text" id="regUser" class="form-control"
+                 onkeydown="if(event.key===' ') return false;"
+                 oninput="filterEnglishUsername(this, 'userLangHint')"
+                 placeholder="ឧ. sok.dara" required>
+          <div id="userLangHint" class="hint-error">⚠️ មិនអនុញ្ញាតឱ្យមានដកឃ្លា ឬអក្សរខ្មែរឡើយ (ប្រើបានតែអក្សរអង់គ្លេស លេខ និង _ . -)</div>
+        </div>
+        <div class="form-group">
+          <label>ពាក្យសម្ងាត់ (Password)</label>
+          <div class="pw-wrapper">
+            <input type="password" id="regPass" class="form-control"
+                   oninput="checkPasswordStrength(this.value, 'reg')"
+                   placeholder="បង្កើតពាក្យសម្ងាត់..." required>
+            <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('regPass', this)" title="បង្ហាញ ឬលាក់ពាក្យសម្ងាត់">👁️</button>
+          </div>
+          <div class="pw-strength-box" id="regStrengthBox" style="display:none;">
+            <div class="pw-strength-bars">
+              <div class="pw-bar" id="regBar1"></div>
+              <div class="pw-bar" id="regBar2"></div>
+              <div class="pw-bar" id="regBar3"></div>
+              <div class="pw-bar" id="regBar4"></div>
+            </div>
+            <div class="pw-strength-text" id="regStrengthLabel">កម្រិតសុវត្ថិភាព៖ ខ្សោយ</div>
+            <ul class="pw-checklist">
+              <li id="regRuleLen">○ យ៉ាងតិច ៨ តួអក្សរ</li>
+              <li id="regRuleUpper">○ អក្សរធំ (A-Z)</li>
+              <li id="regRuleNum">○ លេខ (0-9)</li>
+              <li id="regRuleSpec">○ សញ្ញាពិសេស (@#$!...)</li>
+            </ul>
+          </div>
+        </div>
+        <button type="submit" id="btnRegister" class="btn btn-primary w-100">បង្កើតគណនី</button>
+      </form>
+
+      <div id="forgotForm" class="hidden">
+        <div class="form-group">
+          <label>អាសយដ្ឋាន Gmail ដែលបានចុះឈ្មោះ</label>
+          <div style="display:flex; gap:8px;">
+            <input type="email" id="forgotEmail" class="form-control" placeholder="example@gmail.com">
+            <button type="button" id="btnSendOtp" class="btn btn-primary" onclick="handleSendOtp()">ផ្ញើ OTP</button>
+          </div>
+        </div>
+        <div id="otpResetSection" class="hidden">
+          <div class="form-group">
+            <label>លេខកូដ OTP ៦ ខ្ទង់ (ពិនិត្យក្នុង Gmail)</label>
+            <input type="text" id="forgotOtp" class="form-control" maxlength="6" placeholder="123456">
+          </div>
+          <div class="form-group">
+            <label>ពាក្យសម្ងាត់ថ្មី</label>
+            <div class="pw-wrapper">
+              <input type="password" id="forgotNewPass" class="form-control"
+                     oninput="checkPasswordStrength(this.value, 'forgot')"
+                     placeholder="បញ្ចូលពាក្យសម្ងាត់ថ្មី...">
+              <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('forgotNewPass', this)" title="បង្ហាញ ឬលាក់ពាក្យសម្ងាត់">👁️</button>
+            </div>
+            <div class="pw-strength-box" id="forgotStrengthBox" style="display:none;">
+              <div class="pw-strength-bars">
+                <div class="pw-bar" id="forgotBar1"></div>
+                <div class="pw-bar" id="forgotBar2"></div>
+                <div class="pw-bar" id="forgotBar3"></div>
+                <div class="pw-bar" id="forgotBar4"></div>
+              </div>
+              <div class="pw-strength-text" id="forgotStrengthLabel">កម្រិតសុវត្ថិភាព៖ ខ្សោយ</div>
+              <ul class="pw-checklist">
+                <li id="forgotRuleLen">○ យ៉ាងតិច ៨ តួអក្សរ</li>
+                <li id="forgotRuleUpper">○ អក្សរធំ (A-Z)</li>
+                <li id="forgotRuleNum">○ លេខ (0-9)</li>
+                <li id="forgotRuleSpec">○ សញ្ញាពិសេស (@#$!...)</li>
+              </ul>
+            </div>
+          </div>
+          <button type="button" id="btnResetPw" class="btn btn-success w-100" onclick="handleResetPassword()">កំណត់ពាក្យសម្ងាត់ថ្មី</button>
+        </div>
+        <div style="text-align:center; margin-top:14px;">
+          <button type="button" class="link-btn" onclick="switchAuthTab('login')">← ត្រឡប់ទៅផ្ទាំងចូលប្រើប្រាស់</button>
+        </div>
+      </div>
+    </div>
+    <div class="auth-footer">
+      <div><strong>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន — ក្រសួងអប់រំ យុវជន និងកីឡា</strong></div>
+      <div>📍 អគារលេខ ៨០ មហាវិថីព្រះនរោត្តម សង្កាត់ទន្លេបាសាក់ ខណ្ឌចំការមន រាជធានីភ្នំពេញ</div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN APPLICATION SCREEN ==================== -->
+  <div id="appScreen" class="app-container">
+    <header class="topbar">
+      <div class="header-left">
+        <button type="button" class="hamburger-btn" onclick="toggleSidebar()" title="បង្រួម ឬពង្រីកម៉ឺនុយ">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="brand">
+          <div class="brand-logo" id="topLogoBox">MoEYS</div>
+          <div class="brand-text">
+            <h1 class="moul">ក្រសួងអប់រំ យុវជន និងកីឡា</h1>
+            <h2>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="user-area">
+        <div class="user-pill" onclick="switchMainTab('profile')" title="កែប្រែព័ត៌មានផ្ទាល់ខ្លួន">
+          <div class="avatar-sm" id="topAvatar">U</div>
+          <div class="user-meta">
+            <strong id="topFullName">អ្នកប្រើប្រាស់</strong>
+            <span id="topOffice">ការិយាល័យ</span> • <span class="badge-role" id="topRole">User</span>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="handleLogout()">ចាកចេញ</button>
+      </div>
+    </header>
+
+    <aside class="sidebar-nav" id="sidebarNav">
+      <div class="nav-section-label">ម៉ឺនុយគ្រប់គ្រង</div>
+
+      <button class="nav-btn active" id="navMeetings" onclick="switchMainTab('meetings')" title="បញ្ជីតាមដានការប្រជុំ">
+        <span class="nav-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span class="nav-label">បញ្ជីតាមដានការប្រជុំ</span>
+      </button>
+
+      <button class="nav-btn" id="navProfile" onclick="switchMainTab('profile')" title="គណនីផ្ទាល់ខ្លួន">
+        <span class="nav-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </span>
+        <span class="nav-label">គណនីផ្ទាល់ខ្លួន</span>
+      </button>
+
+      <button class="nav-btn hidden" id="navAdmin" onclick="switchMainTab('admin')" title="គ្រប់គ្រងគណនី & Backup">
+        <span class="nav-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </span>
+        <span class="nav-label">គ្រប់គ្រងគណនី & Backup</span>
+      </button>
+
+      <div class="sidebar-status-box">
+        <div class="status-dot-row">
+          <span class="status-dot"></span>
+          <span>ប្រព័ន្ធកំពុងដំណើរការ</span>
+        </div>
+        <div>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</div>
+      </div>
+    </aside>
+
+    <div class="main-shell" id="mainShell">
+      <main class="content-area">
+        <div id="tabMeetings">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span>ការប្រជុំសរុបទាំងអស់</span>
+              <h3 id="statTotal">0</h3>
+            </div>
+            <div class="stat-card">
+              <span>ការប្រជុំក្នុងខែនេះ</span>
+              <h3 id="statMonth" style="color:var(--success);">0</h3>
+            </div>
+            <div class="stat-card">
+              <span>ការប្រជុំរបស់ការិយាល័យអ្នក</span>
+              <h3 id="statMyOffice" style="color:var(--accent);">0</h3>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">តារាងតាមដានការប្រជុំ និងអ្នកតំណាង</div>
+              <button id="btnAddMeeting" class="btn btn-primary hidden" onclick="openMeetingModal()">+ កត់ត្រាការប្រជុំថ្មី</button>
+            </div>
+
+            <div class="filters-bar">
+              <input type="text" id="filterSearch" class="form-control" placeholder="🔍 ស្វែងរកឈ្មោះការប្រជុំ អ្នកចូលរួម..." oninput="renderMeetingsTable()">
+              <select id="filterOffice" class="form-control" onchange="renderMeetingsTable()">
+                <option value="">-- គ្រប់ការិយាល័យ --</option>
+              </select>
+              <select id="filterType" class="form-control" onchange="renderMeetingsTable()">
+                <option value="">-- គ្រប់ប្រភេទការប្រជុំ --</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ល.រ</th>
+                    <th>ឈ្មោះការប្រជុំ</th>
+                    <th>ប្រភេទ</th>
+                    <th>កាលបរិច្ឆេទ</th>
+                    <th>អ្នកចូលរួម / តំណាង</th>
+                    <th>ការិយាល័យទទួលបន្ទុក</th>
+                    <th>ស្ថាប័នពាក់ព័ន្ធ</th>
+                    <th>សង្ខេបលទ្ធផល</th>
+                    <th>ឯកសារ</th>
+                    <th>សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="meetingsTableBody">
+                  <tr><td colspan="10" style="text-align:center; padding:24px;">កំពុងផ្ទុកទិន្នន័យ...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tabProfile" class="hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;">កែប្រែព័ត៌មានផ្ទាល់ខ្លួន & រូបភាព Profile</div>
+              <form onsubmit="handleSaveProfile(event)">
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+                  <div class="profile-avatar-preview" id="profAvatarPreview">U</div>
+                  <div>
+                    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                      📷 ជ្រើសរើសរូបភាពថ្មី
+                      <input type="file" id="profAvatarInput" accept="image/*" class="hidden" onchange="previewProfileImage(this)">
+                    </label>
+                    <p style="font-size:11.5px; color:var(--muted); margin-top:4px;">គាំទ្រ JPG, PNG (ទំហំតូចជាង 2MB)</p>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
+                  <input type="text" id="profUsername" class="form-control" disabled style="background:#f8fafc;">
+                </div>
+                <div class="form-group">
+                  <label>គោត្តនាម និងនាម</label>
+                  <input type="text" id="profFullName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>ការិយាល័យ</label>
+                  <select id="profOffice" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label>អាសយដ្ឋាន Gmail</label>
+                  <input type="email" id="profEmail" class="form-control" required>
+                </div>
+                <button type="submit" id="btnSaveProfile" class="btn btn-primary">រក្សាទុកការផ្លាស់ប្តូរ</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;">ប្តូរពាក្យសម្ងាត់</div>
+              <form onsubmit="handleChangePassword(event)">
+                <div class="form-group">
+                  <label>ពាក្យសម្ងាត់បច្ចុប្បន្ន</label>
+                  <div class="pw-wrapper">
+                    <input type="password" id="oldPw" class="form-control" required>
+                    <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('oldPw', this)">👁️</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>ពាក្យសម្ងាត់ថ្មី</label>
+                  <div class="pw-wrapper">
+                    <input type="password" id="newPw" class="form-control"
+                           oninput="checkPasswordStrength(this.value, 'change')" required>
+                    <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('newPw', this)">👁️</button>
+                  </div>
+                  <div class="pw-strength-box" id="changeStrengthBox" style="display:none;">
+                    <div class="pw-strength-bars">
+                      <div class="pw-bar" id="changeBar1"></div>
+                      <div class="pw-bar" id="changeBar2"></div>
+                      <div class="pw-bar" id="changeBar3"></div>
+                      <div class="pw-bar" id="changeBar4"></div>
+                    </div>
+                    <div class="pw-strength-text" id="changeStrengthLabel">កម្រិតសុវត្ថិភាព៖ ខ្សោយ</div>
+                    <ul class="pw-checklist">
+                      <li id="changeRuleLen">○ យ៉ាងតិច ៨ តួអក្សរ</li>
+                      <li id="changeRuleUpper">○ អក្សរធំ (A-Z)</li>
+                      <li id="changeRuleNum">○ លេខ (0-9)</li>
+                      <li id="changeRuleSpec">○ សញ្ញាពិសេស (@#$!...)</li>
+                    </ul>
+                  </div>
+                </div>
+                <button type="submit" id="btnChangePw" class="btn btn-success">ផ្លាស់ប្តូរពាក្យសម្ងាត់</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div id="tabAdmin" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">គ្រប់គ្រងគណនីអ្នកប្រើប្រាស់</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="handleManualBackup()">💾 Backup ឥឡូវនេះ</button>
+                <button class="btn btn-outline btn-sm" onclick="handleSetupAutoBackup()">⏰ កំណត់ Auto-Backup រៀងរាល់ថ្ងៃសុក្រ</button>
+                <button class="btn btn-primary btn-sm" onclick="openAdminCreateUserModal()">+ បង្កើតគណនីថ្មី</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>គោត្តនាម និងនាម</th>
+                    <th>ការិយាល័យ</th>
+                    <th>Gmail</th>
+                    <th>សិទ្ធិ (Role)</th>
+                    <th>សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <strong>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន — ក្រសួងអប់រំ យុវជន និងកីឡា</strong>
+        <div>📍 អគារលេខ ៨០ មហាវិថីព្រះនរោត្តម សង្កាត់ទន្លេបាសាក់ ខណ្ឌចំការមន រាជធានីភ្នំពេញ</div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="meetingModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="meetingModalTitle" class="card-title">កត់ត្រាការប្រជុំថ្មី</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeMeetingModal()">✕</button>
+      </div>
+      <form onsubmit="handleSaveMeeting(event)">
+        <input type="hidden" id="editRowIndex">
+        <div class="form-group">
+          <label>ឈ្មោះការប្រជុំ *</label>
+          <input type="text" id="mName" class="form-control" required>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>ប្រភេទការប្រជុំ *</label>
+            <select id="mType" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label>កាលបរិច្ឆេទ *</label>
+            <input type="date" id="mDate" class="form-control" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>ការិយាល័យទទួលបន្ទុក *</label>
+            <select id="mOffice" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label>ស្ថាប័ន / អង្គការពាក់ព័ន្ធ</label>
+            <input type="text" id="mOrg" class="form-control" placeholder="ឧ. ASEAN Secretariat, UNESCO...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>អ្នកចូលរួម / តំណាងនាយកដ្ឋាន *</label>
+          <input type="text" id="mParticipants" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>សង្ខេបលទ្ធផលការប្រជុំ</label>
+          <textarea id="mSummary" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>បង្ហោះឯកសារកំណត់ហេតុ (PDF / រូបភាព)</label>
+            <input type="file" id="mDocFile" class="form-control" accept=".pdf,.doc,.docx,image/*">
+          </div>
+          <div class="form-group">
+            <label>ឬ បញ្ចូលតំណភ្ជាប់ឯកសារ (Google Drive Link)</label>
+            <input type="url" id="mDocLink" class="form-control" placeholder="https://drive.google.com/...">
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="closeMeetingModal()">បោះបង់</button>
+          <button type="submit" id="btnSaveMeeting" class="btn btn-primary">រក្សាទុកទិន្នន័យ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminUserModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="card-title">បង្កើតគណនីអ្នកប្រើប្រាស់ថ្មី</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminUserModal()">✕</button>
+      </div>
+      <form onsubmit="handleAdminCreateUser(event)">
+        <div class="form-group">
+          <label>Username (អក្សរអង់គ្លេស គ្មានដកឃ្លា) *</label>
+          <input type="text" id="admNewUser" class="form-control"
+                 onkeydown="if(event.key===' ') return false;"
+                 oninput="filterEnglishUsername(this, 'admUserHint')" required>
+          <div id="admUserHint" class="hint-error">⚠️ ប្រើបានតែអក្សរអង់គ្លេស លេខ និង _ . - ប៉ុណ្ណោះ</div>
+        </div>
+        <div class="form-group">
+          <label>គោត្តនាម និងនាម *</label>
+          <input type="text" id="admNewFullName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>ការិយាល័យ *</label>
+          <select id="admNewOffice" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label>អាសយដ្ឋាន Gmail *</label>
+          <input type="email" id="admNewEmail" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>សិទ្ធិប្រើប្រាស់ (Role) *</label>
+          <select id="admNewRole" class="form-control" required>
+            <option value="User">User (មើល និងទាញយករបាយការណ៍)</option>
+            <option value="Editor">Editor (បញ្ចូល និងកែប្រែក្នុងការិយាល័យ)</option>
+            <option value="Admin">Admin (គ្រប់គ្រងទាំងអស់)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ពាក្យសម្ងាត់ *</label>
+          <div class="pw-wrapper">
+            <input type="password" id="admNewPass" class="form-control"
+                   oninput="checkPasswordStrength(this.value, 'adm')" required>
+            <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('admNewPass', this)">👁️</button>
+          </div>
+          <div class="pw-strength-box" id="admStrengthBox" style="display:none;">
+            <div class="pw-strength-bars">
+              <div class="pw-bar" id="admBar1"></div>
+              <div class="pw-bar" id="admBar2"></div>
+              <div class="pw-bar" id="admBar3"></div>
+              <div class="pw-bar" id="admBar4"></div>
+            </div>
+            <div class="pw-strength-text" id="admStrengthLabel">កម្រិតសុវត្ថិភាព៖ ខ្សោយ</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="closeAdminUserModal()">បោះបង់</button>
+          <button type="submit" id="btnAdmCreate" class="btn btn-primary">បង្កើតគណនី</button>
+        </div>
+      </form>
+    </div>
+  </div>
+    <script src="./mock-apps-script.js"></script>
+  <script>
+    let currentUser = null;
+    let allMeetings = [];
+    let allOffices = [];
+    let allMeetingTypes = [];
+    let pendingAvatarBase64 = '';
+    let pendingAvatarMime = '';
+
+    const CACHE_KEY_DATA = 'moeys_ic_cached_data_v1';
+    const CACHE_KEY_CFG = 'moeys_ic_cached_cfg_v1';
+
+    function showLoader(title = 'កំពុងទាញទិន្នន័យ', sub = 'សូមរង់ចាំមួយភ្លែត...') {
+      document.getElementById('loaderText').textContent = title;
+      document.getElementById('loaderSubText').textContent = sub;
+      document.getElementById('globalLoader').style.display = 'flex';
+    }
+
+    function hideLoader() {
+      document.getElementById('globalLoader').style.display = 'none';
+    }
+    if (!window.google || !window.google.script || !window.google.script.run) {
+      const appsScriptMessage = 'Open this app from its deployed Google Apps Script web app URL to access the spreadsheet.';
+      let successHandler = null;
+      let failureHandler = null;
+      let run;
+
+      run = new Proxy({}, {
+        get: (_target, method) => {
+          if (method === 'withSuccessHandler') {
+            return handler => { successHandler = handler; return run; };
+          }
+          if (method === 'withFailureHandler') {
+            return handler => { failureHandler = handler; return run; };
+          }
+          return () => {
+            const onFailure = failureHandler;
+            successHandler = null;
+            failureHandler = null;
+            if (onFailure) {
+              onFailure({ message: appsScriptMessage });
+            } else if (window.Swal) {
+              Swal.fire('Google Apps Script required', appsScriptMessage, 'error');
+            }
+          };
+        }
+      });
+
+      window.google = { script: { run } };
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const cachedCfg = JSON.parse(localStorage.getItem(CACHE_KEY_CFG) || 'null');
+        if (cachedCfg) applyPublicConfig(cachedCfg);
+      } catch (e) {}
+
+      google.script.run.withSuccessHandler(cfg => {
+        localStorage.setItem(CACHE_KEY_CFG, JSON.stringify(cfg));
+        applyPublicConfig(cfg);
+      }).getPublicConfig();
+
+      const saved = localStorage.getItem('moeys_ic_user');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.username) {
+            const cachedBundle = JSON.parse(localStorage.getItem(CACHE_KEY_DATA) || 'null');
+            if (cachedBundle && cachedBundle.profile && cachedBundle.profile.username === parsed.username) {
+              applyStartupBundle(cachedBundle);
+            } else {
+              showLoader('កំពុងផ្ទុកប្រព័ន្ធ', 'សូមរង់ចាំមួយភ្លែត...');
+            }
+            google.script.run
+              .withSuccessHandler(bundle => {
+                hideLoader();
+                localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
+                applyStartupBundle(bundle);
+              })
+              .withFailureHandler(() => {
+                hideLoader();
+                localStorage.removeItem('moeys_ic_user');
+                localStorage.removeItem(CACHE_KEY_DATA);
+              })
+              .getFastStartupData(parsed.username);
+          }
+        } catch (e) {
+          hideLoader();
+        }
+      }
+    });
+
+    function applyPublicConfig(cfg) {
+      if (!cfg) return;
+      allOffices = cfg.offices || [];
+      populateSelect('regOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --');
+      if (cfg.logoDataUrl) {
+        document.getElementById('authLogoBox').innerHTML = `<img src="${cfg.logoDataUrl}" alt="Logo">`;
+        document.getElementById('topLogoBox').innerHTML = `<img src="${cfg.logoDataUrl}" alt="Logo">`;
+        document.getElementById('loaderLogoBox').innerHTML = `<img src="${cfg.logoDataUrl}" alt="Logo">`;
+      }
+    }
+
+    function applyStartupBundle(bundle) {
+      currentUser = bundle.profile;
+      allMeetings = bundle.records || [];
+      if (bundle.offices && bundle.offices.length) allOffices = bundle.offices;
+      allMeetingTypes = bundle.meetingTypes || [];
+
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('appScreen').style.display = 'flex';
+
+      syncUserHeaderAndProfile();
+
+      populateSelect('filterOffice', allOffices, '-- គ្រប់ការិយាល័យ --');
+      populateSelect('filterType', allMeetingTypes, '-- គ្រប់ប្រភេទការប្រជុំ --');
+      populateSelect('profOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --', currentUser.office);
+
+      updateStats();
+      renderMeetingsTable();
+
+      const role = (currentUser.role || '').toLowerCase();
+      document.getElementById('btnAddMeeting').classList.toggle('hidden', role !== 'admin' && role !== 'editor');
+      document.getElementById('navAdmin').classList.toggle('hidden', role !== 'admin');
+      if (role === 'admin' && bundle.adminUsers) {
+        renderAdminUsersTable(bundle.adminUsers);
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebarNav');
+      const shell = document.getElementById('mainShell');
+
+      if (window.innerWidth <= 860) {
+        sidebar.classList.toggle('mobile-open');
+      } else {
+        const isCollapsed = sidebar.classList.toggle('collapsed');
+        shell.classList.toggle('sidebar-collapsed', isCollapsed);
+      }
+    }
+
+    function filterEnglishUsername(input, hintId) {
+      const hint = document.getElementById(hintId);
+      const hasInvalid = /[^a-zA-Z0-9._-]/.test(input.value);
+      input.value = input.value.replace(/\s+/g, '').replace(/[^a-zA-Z0-9._-]/g, '');
+      if (hint) hint.style.display = hasInvalid ? 'block' : 'none';
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+
+    function checkPasswordStrength(pw, prefix) {
+      const box = document.getElementById(prefix + 'StrengthBox');
+      if (!box) return;
+      if (!pw) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+
+      const hasLen = pw.length >= 8;
+      const hasUpper = /[A-Z]/.test(pw);
+      const hasNum = /[0-9]/.test(pw);
+      const hasSpec = /[^A-Za-z0-9]/.test(pw);
+
+      updateRuleItem(prefix + 'RuleLen', hasLen, 'យ៉ាងតិច ៨ តួអក្សរ');
+      updateRuleItem(prefix + 'RuleUpper', hasUpper, 'អក្សរធំ (A-Z)');
+      updateRuleItem(prefix + 'RuleNum', hasNum, 'លេខ (0-9)');
+      updateRuleItem(prefix + 'RuleSpec', hasSpec, 'សញ្ញាពិសេស (@#$!...)');
+
+      const score = [hasLen, hasUpper, hasNum, hasSpec].filter(Boolean).length;
+      const label = document.getElementById(prefix + 'StrengthLabel');
+      const bars = [
+        document.getElementById(prefix + 'Bar1'),
+        document.getElementById(prefix + 'Bar2'),
+        document.getElementById(prefix + 'Bar3'),
+        document.getElementById(prefix + 'Bar4')
+      ];
+
+      bars.forEach(b => { if (b) b.className = 'pw-bar'; });
+
+      if (score <= 1) {
+        if (bars[0]) bars[0].classList.add('weak');
+        label.textContent = 'កម្រិតសុវត្ថិភាព៖ ខ្សោយណាស់';
+        label.style.color = '#ef4444';
+      } else if (score === 2) {
+        if (bars[0]) bars[0].classList.add('weak');
+        if (bars[1]) bars[1].classList.add('weak');
+        label.textContent = 'កម្រិតសុវត្ថិភាព៖ ខ្សោយ';
+        label.style.color = '#ef4444';
+      } else if (score === 3) {
+        if (bars[0]) bars[0].classList.add('medium');
+        if (bars[1]) bars[1].classList.add('medium');
+        if (bars[2]) bars[2].classList.add('medium');
+        label.textContent = 'កម្រិតសុវត្ថិភាព៖ មធ្យម (អាចប្រើបាន)';
+        label.style.color = '#d97706';
+      } else {
+        bars.forEach(b => { if (b) b.classList.add('strong'); });
+        label.textContent = 'កម្រិតសុវត្ថិភាព៖ រឹងមាំល្អ';
+        label.style.color = '#059669';
+      }
+    }
+
+    function updateRuleItem(id, isValid, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = (isValid ? '✓ ' : '○ ') + text;
+      el.classList.toggle('valid', isValid);
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('forgotForm').classList.toggle('hidden', tab !== 'forgot');
+      document.getElementById('authTabs').classList.toggle('hidden', tab === 'forgot');
+
+      const tabs = document.querySelectorAll('.auth-tab');
+      tabs[0].classList.toggle('active', tab === 'login');
+      tabs[1].classList.toggle('active', tab === 'register');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      showLoader('កំពុងផ្ទៀងផ្ទាត់គណនី', 'សូមរង់ចាំមួយភ្លែត...');
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(user => {
+          btn.disabled = false;
+          enterApp(user);
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        })
+        .loginUser(document.getElementById('loginUser').value, document.getElementById('loginPass').value);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      showLoader('កំពុងបង្កើតគណនីថ្មី', 'សូមរង់ចាំមួយភ្លែត...');
+      const btn = document.getElementById('btnRegister');
+      btn.disabled = true;
+
+      const payload = {
+        fullName: document.getElementById('regFullName').value,
+        office: document.getElementById('regOffice').value,
+        email: document.getElementById('regEmail').value,
+        username: document.getElementById('regUser').value,
+        password: document.getElementById('regPass').value
+      };
+
+      google.script.run
+        .withSuccessHandler(user => {
+          btn.disabled = false;
+          Swal.fire('ជោគជ័យ', 'គណនីត្រូវបានបង្កើតដោយជោគជ័យ!', 'success');
+          enterApp(user);
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('មិនអាចចុះឈ្មោះបានទេ', err.message, 'error');
+        })
+        .registerUser(payload);
+    }
+
+    function handleSendOtp() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      if (!email) return Swal.fire('សូមបញ្ចូល Gmail', 'សូមវាយអាសយដ្ឋាន Gmail របស់អ្នកជាមុនសិន។', 'warning');
+
+      showLoader('កំពុងផ្ញើលេខកូដ OTP', 'សូមពិនិត្យប្រអប់សារ Gmail របស់អ្នក...');
+      const btn = document.getElementById('btnSendOtp');
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoader();
+          btn.disabled = false;
+          document.getElementById('otpResetSection').classList.remove('hidden');
+          Swal.fire('បានផ្ញើលេខកូដ OTP', `សូមពិនិត្យប្រអប់សារ Gmail របស់គណនី ${res.username}`, 'success');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        })
+        .sendPasswordResetOtp(email);
+    }
+
+    function handleResetPassword() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      const otp = document.getElementById('forgotOtp').value.trim();
+      const newPass = document.getElementById('forgotNewPass').value;
+
+      showLoader('កំពុងផ្លាស់ប្តូរពាក្យសម្ងាត់', 'សូមរង់ចាំមួយភ្លែត...');
+      const btn = document.getElementById('btnResetPw');
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(() => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('ជោគជ័យ', 'ពាក្យសម្ងាត់ត្រូវបានផ្លាស់ប្តូរ! សូមចូលប្រើប្រាស់ឡើងវិញ។', 'success');
+          switchAuthTab('login');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        })
+        .resetPasswordWithOtp(email, otp, newPass);
+    }
+
+    function enterApp(user) {
+      currentUser = user;
+      localStorage.setItem('moeys_ic_user', JSON.stringify({ username: user.username }));
+
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('appScreen').style.display = 'flex';
+
+      syncUserHeaderAndProfile();
+
+      const role = (user.role || '').toLowerCase();
+      document.getElementById('btnAddMeeting').classList.toggle('hidden', role !== 'admin' && role !== 'editor');
+      document.getElementById('navAdmin').classList.toggle('hidden', role !== 'admin');
+
+      showLoader('កំពុងរៀបចំផ្ទាំងការងារ', 'កំពុងទាញទិន្នន័យការប្រជុំ...');
+      google.script.run
+        .withSuccessHandler(bundle => {
+          hideLoader();
+          localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
+          applyStartupBundle(bundle);
+        })
+        .withFailureHandler(() => hideLoader())
+        .getFastStartupData(user.username);
+    }
+
+    function syncUserHeaderAndProfile() {
+      document.getElementById('topFullName').textContent = currentUser.fullName || currentUser.username;
+      document.getElementById('topOffice').textContent = currentUser.office || '';
+      document.getElementById('topRole').textContent = currentUser.role || 'User';
+
+      const initial = (currentUser.fullName || currentUser.username || 'U').charAt(0).toUpperCase();
+      const avatarHtml = currentUser.avatarUrl ? `<img src="${currentUser.avatarUrl}" alt="Avatar">` : initial;
+
+      document.getElementById('topAvatar').innerHTML = avatarHtml;
+      document.getElementById('profAvatarPreview').innerHTML = avatarHtml;
+
+      document.getElementById('profUsername').value = currentUser.username;
+      document.getElementById('profFullName').value = currentUser.fullName || '';
+      document.getElementById('profEmail').value = currentUser.email || '';
+      populateSelect('profOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --', currentUser.office);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('moeys_ic_user');
+      localStorage.removeItem(CACHE_KEY_DATA);
+      currentUser = null;
+      document.getElementById('appScreen').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+    }
+
+    function switchMainTab(tab) {
+      document.getElementById('tabMeetings').classList.toggle('hidden', tab !== 'meetings');
+      document.getElementById('tabProfile').classList.toggle('hidden', tab !== 'profile');
+      document.getElementById('tabAdmin').classList.toggle('hidden', tab !== 'admin');
+
+      document.getElementById('navMeetings').classList.toggle('active', tab === 'meetings');
+      document.getElementById('navProfile').classList.toggle('active', tab === 'profile');
+      document.getElementById('navAdmin').classList.toggle('active', tab === 'admin');
+
+      if (window.innerWidth <= 860) {
+        document.getElementById('sidebarNav').classList.remove('mobile-open');
+      }
+    }
+
+    function previewProfileImage(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        input.value = '';
+        return Swal.fire('ឯកសារធំពេក', 'សូមជ្រើសរើសរូបភាពដែលមានទំហំតូចជាង 2MB។', 'warning');
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const dataUrl = e.target.result;
+        document.getElementById('profAvatarPreview').innerHTML = `<img src="${dataUrl}" alt="Preview">`;
+        pendingAvatarMime = file.type;
+        pendingAvatarBase64 = dataUrl.split(',')[1];
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      showLoader('កំពុងរក្សាទុកព័ត៌មាន', 'សូមរង់ចាំមួយភ្លែត...');
+      const btn = document.getElementById('btnSaveProfile');
+      btn.disabled = true;
+
+      const payload = {
+        username: currentUser.username,
+        fullName: document.getElementById('profFullName').value,
+        office: document.getElementById('profOffice').value,
+        email: document.getElementById('profEmail').value,
+        avatarData: pendingAvatarBase64,
+        avatarMime: pendingAvatarMime
+      };
+
+      google.script.run
+        .withSuccessHandler(updated => {
+          hideLoader();
+          btn.disabled = false;
+          pendingAvatarBase64 = '';
+          pendingAvatarMime = '';
+          currentUser = updated;
+          syncUserHeaderAndProfile();
+          Swal.fire('ជោគជ័យ', 'ព័ត៌មានផ្ទាល់ខ្លួន និងរូបភាពត្រូវបានរក្សាទុក!', 'success');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('មិនអាចរក្សាទុកបានទេ', err.message, 'error');
+        })
+        .updateOwnProfile(payload);
+    }
+
+    function handleChangePassword(e) {
+      e.preventDefault();
+      showLoader('កំពុងប្តូរពាក្យសម្ងាត់', 'សូមរង់ចាំមួយភ្លែត...');
+      const btn = document.getElementById('btnChangePw');
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(() => {
+          hideLoader();
+          btn.disabled = false;
+          document.getElementById('oldPw').value = '';
+          document.getElementById('newPw').value = '';
+          document.getElementById('changeStrengthBox').style.display = 'none';
+          Swal.fire('ជោគជ័យ', 'ពាក្យសម្ងាត់ត្រូវបានផ្លាស់ប្តូរដោយជោគជ័យ!', 'success');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        })
+        .changeOwnPassword(currentUser.username, document.getElementById('oldPw').value, document.getElementById('newPw').value);
+    }
+
+    function loadAllMeetings() {
+      google.script.run
+        .withSuccessHandler(res => {
+          allMeetings = res.records || [];
+          if (res.offices && res.offices.length) allOffices = res.offices;
+          allMeetingTypes = res.meetingTypes || [];
+
+          populateSelect('filterOffice', allOffices, '-- គ្រប់ការិយាល័យ --');
+          populateSelect('filterType', allMeetingTypes, '-- គ្រប់ប្រភេទការប្រជុំ --');
+          populateSelect('profOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --', currentUser.office);
+
+          updateStats();
+          renderMeetingsTable();
+        })
+        .withFailureHandler(err => {
+          Swal.fire('កំហុសទាញទិន្នន័យ', err.message, 'error');
+        })
+        .getMeetingData(currentUser.username);
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = allMeetings.length;
+      const nowPrefix = new Date().toISOString().slice(0, 7);
+      const monthCount = allMeetings.filter(m => (m.meetingDate || '').startsWith(nowPrefix)).length;
+      const officeCount = allMeetings.filter(m => m.roleDept === currentUser.office).length;
+
+      document.getElementById('statMonth').textContent = monthCount;
+      document.getElementById('statMyOffice').textContent = officeCount;
+    }
+
+    function renderMeetingsTable() {
+      const q = (document.getElementById('filterSearch').value || '').toLowerCase();
+      const fOff = document.getElementById('filterOffice').value;
+      const fType = document.getElementById('filterType').value;
+      const role = (currentUser.role || '').toLowerCase();
+
+      const filtered = allMeetings.filter(m => {
+        const matchQ = !q ||
+          (m.meetingName || '').toLowerCase().includes(q) ||
+          (m.participants || '').toLowerCase().includes(q) ||
+          (m.organization || '').toLowerCase().includes(q);
+        const matchO = !fOff || m.roleDept === fOff;
+        const matchT = !fType || m.meetingType === fType;
+        return matchQ && matchO && matchT;
+      });
+
+      const tbody = document.getElementById('meetingsTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">មិនមានទិន្នន័យការប្រជុំទេ</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((m, idx) => {
+        const canEdit = role === 'admin' || (role === 'editor' && m.roleDept === currentUser.office);
+        const docBtn = m.documentUrl
+          ? `<a href="${escapeHtml(m.documentUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 មើលឯកសារ</a>`
+          : '<span style="color:#94a3b8; font-size:12px;">គ្មាន</span>';
+
+        const actionBtns = canEdit
+          ? `<div style="display:flex; gap:5px;">
+               <button class="btn btn-outline btn-sm" onclick="openMeetingModal(${m.rowIndex})">✏️</button>
+               <button class="btn btn-danger btn-sm" onclick="handleDeleteMeeting(${m.rowIndex})">🗑️</button>
+             </div>`
+          : '<span style="color:#94a3b8; font-size:12px;">—</span>';
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(m.meetingName)}</strong></td>
+            <td>${escapeHtml(m.meetingType)}</td>
+            <td style="white-space:nowrap;">${escapeHtml(m.meetingDate)}</td>
+            <td>${escapeHtml(m.participants)}</td>
+            <td><span class="tag-office">${escapeHtml(m.roleDept)}</span></td>
+            <td>${escapeHtml(m.organization)}</td>
+            <td>${escapeHtml(m.summary)}</td>
+            <td>${docBtn}</td>
+            <td>${actionBtns}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openMeetingModal(rowIndex = null) {
+      populateSelect('mType', allMeetingTypes, '-- ជ្រើសរើសប្រភេទ --');
+      populateSelect('mOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --');
+
+      const role = (currentUser.role || '').toLowerCase();
+      const officeSelect = document.getElementById('mOffice');
+
+      if (rowIndex) {
+        const rec = allMeetings.find(r => r.rowIndex === rowIndex);
+        if (!rec) return;
+        document.getElementById('meetingModalTitle').textContent = 'កែប្រែកំណត់ត្រាការប្រជុំ';
+        document.getElementById('editRowIndex').value = rowIndex;
+        document.getElementById('mName').value = rec.meetingName;
+        document.getElementById('mType').value = rec.meetingType;
+        document.getElementById('mDate').value = rec.meetingDate;
+        document.getElementById('mParticipants').value = rec.participants;
+        officeSelect.value = rec.roleDept;
+        document.getElementById('mOrg').value = rec.organization;
+        document.getElementById('mSummary').value = rec.summary;
+        document.getElementById('mDocLink').value = rec.documentUrl;
+      } else {
+        document.getElementById('meetingModalTitle').textContent = 'កត់ត្រាការប្រជុំថ្មី';
+        document.getElementById('editRowIndex').value = '';
+        document.getElementById('mName').value = '';
+        document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('mParticipants').value = '';
+        officeSelect.value = currentUser.office || '';
+        document.getElementById('mOrg').value = '';
+        document.getElementById('mSummary').value = '';
+        document.getElementById('mDocLink').value = '';
+      }
+
+      document.getElementById('mDocFile').value = '';
+      officeSelect.disabled = (role === 'editor');
+      document.getElementById('meetingModal').style.display = 'flex';
+    }
+
+    function closeMeetingModal() {
+      document.getElementById('meetingModal').style.display = 'none';
+    }
+
+    function handleSaveMeeting(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveMeeting');
+      btn.disabled = true;
+
+      const rowIndex = document.getElementById('editRowIndex').value;
+      const payload = {
+        username: currentUser.username,
+        rowIndex: rowIndex,
+        meetingName: document.getElementById('mName').value,
+        meetingType: document.getElementById('mType').value,
+        meetingDate: document.getElementById('mDate').value,
+        participants: document.getElementById('mParticipants').value,
+        roleDept: document.getElementById('mOffice').value,
+        organization: document.getElementById('mOrg').value,
+        summary: document.getElementById('mSummary').value,
+        docLink: document.getElementById('mDocLink').value,
+        fileData: '',
+        fileName: '',
+        mimeType: ''
+      };
+
+      const fileInput = document.getElementById('mDocFile');
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = ev => {
+          payload.fileName = file.name;
+          payload.mimeType = file.type;
+          payload.fileData = ev.target.result.split(',')[1];
+          sendMeetingPayload(payload, rowIndex, btn);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        sendMeetingPayload(payload, rowIndex, btn);
+      }
+    }
+
+    function sendMeetingPayload(payload, rowIndex, btn) {
+      showLoader('កំពុងរក្សាទុកឯកសារ', 'សូមកុំបិទផ្ទាំងនេះ...');
+      const runner = google.script.run
+        .withSuccessHandler(() => {
+          hideLoader();
+          btn.disabled = false;
+          closeMeetingModal();
+          loadAllMeetings();
+          Swal.fire('ជោគជ័យ', 'ទិន្នន័យការប្រជុំត្រូវបានរក្សាទុក!', 'success');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        });
+
+      if (rowIndex) {
+        runner.updateMeetingRecord(payload);
+      } else {
+        runner.submitMeetingRecord(payload);
+      }
+    }
+
+    function handleDeleteMeeting(rowIndex) {
+      Swal.fire({
+        title: 'បញ្ជាក់ការលុប',
+        text: 'តើអ្នកពិតជាចង់លុបកំណត់ត្រាការប្រជុំនេះមែនទេ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'បាទ/ចាស លុបចោល',
+        cancelButtonText: 'បោះបង់'
+      }).then(res => {
+        if (res.isConfirmed) {
+          showLoader('កំពុងលុបទិន្នន័យ', 'សូមរង់ចាំមួយភ្លែត...');
+          google.script.run
+            .withSuccessHandler(() => {
+              hideLoader();
+              loadAllMeetings();
+              Swal.fire('បានលុប', 'ទិន្នន័យត្រូវបានលុបចេញពីប្រព័ន្ធ។', 'success');
+            })
+            .withFailureHandler(err => {
+              hideLoader();
+              Swal.fire('បរាជ័យ', err.message, 'error');
+            })
+            .deleteMeetingRecord(rowIndex, currentUser.username);
+        }
+      });
+    }
+
+    function renderAdminUsersTable(users) {
+      const tbody = document.getElementById('adminUsersTableBody');
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td><strong>${escapeHtml(u.username)}</strong></td>
+          <td>${escapeHtml(u.fullName)}</td>
+          <td>${escapeHtml(u.office)}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td>
+            <select class="form-control" style="padding:4px 8px; font-size:12.5px;"
+                    onchange="handleChangeUserRole('${escapeHtml(u.username)}', this.value)"
+                    ${u.username.toLowerCase() === currentUser.username.toLowerCase() ? 'disabled' : ''}>
+              <option value="User" ${u.role === 'User' ? 'selected' : ''}>User</option>
+              <option value="Editor" ${u.role === 'Editor' ? 'selected' : ''}>Editor</option>
+              <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+            </select>
+          </td>
+          <td>
+            ${u.username.toLowerCase() !== currentUser.username.toLowerCase()
+              ? `<button class="btn btn-danger btn-sm" onclick="handleAdminDeleteUser('${escapeHtml(u.username)}')">លុប</button>`
+              : '<span style="color:#64748b; font-size:12px;">គណនីបច្ចុប្បន្ន</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function loadAdminUsers() {
+      google.script.run
+        .withSuccessHandler(users => renderAdminUsersTable(users))
+        .getAllUsersForAdmin(currentUser.username);
+    }
+
+    function openAdminCreateUserModal() {
+      populateSelect('admNewOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --');
+      document.getElementById('admNewUser').value = '';
+      document.getElementById('admNewFullName').value = '';
+      document.getElementById('admNewEmail').value = '';
+      document.getElementById('admNewPass').value = '';
+      document.getElementById('admStrengthBox').style.display = 'none';
+      document.getElementById('adminUserModal').style.display = 'flex';
+    }
+
+    function closeAdminUserModal() {
+      document.getElementById('adminUserModal').style.display = 'none';
+    }
+
+    function handleAdminCreateUser(e) {
+      e.preventDefault();
+      showLoader('កំពុងបង្កើតគណនីថ្មី', 'សូមរង់ចាំមួយភ្លែត...');
+      const btn = document.getElementById('btnAdmCreate');
+      btn.disabled = true;
+
+      const userData = {
+        username: document.getElementById('admNewUser').value,
+        fullName: document.getElementById('admNewFullName').value,
+        office: document.getElementById('admNewOffice').value,
+        email: document.getElementById('admNewEmail').value,
+        role: document.getElementById('admNewRole').value,
+        password: document.getElementById('admNewPass').value
+      };
+
+      google.script.run
+        .withSuccessHandler(() => {
+          hideLoader();
+          btn.disabled = false;
+          closeAdminUserModal();
+          loadAdminUsers();
+          Swal.fire('ជោគជ័យ', 'គណនីអ្នកប្រើប្រាស់ថ្មីត្រូវបានបង្កើត!', 'success');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          btn.disabled = false;
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        })
+        .adminCreateUser(currentUser.username, userData);
+    }
+
+    function handleChangeUserRole(targetUsername, newRole) {
+      showLoader('កំពុងកែប្រែសិទ្ធិអ្នកប្រើប្រាស់', 'សូមរង់ចាំមួយភ្លែត...');
+      google.script.run
+        .withSuccessHandler(() => {
+          hideLoader();
+          Swal.fire('បានធ្វើបច្ចុប្បន្នភាព', `សិទ្ធិរបស់ ${targetUsername} ត្រូវបានប្តូរទៅជា ${newRole}`, 'success');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          loadAdminUsers();
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        })
+        .updateUserRoleByAdmin(currentUser.username, targetUsername, newRole);
+    }
+
+    function handleAdminDeleteUser(targetUsername) {
+      Swal.fire({
+        title: 'លុបគណនីអ្នកប្រើប្រាស់?',
+        text: `តើអ្នកចង់លុបគណនី ${targetUsername} មែនទេ?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'លុបគណនី',
+        cancelButtonText: 'បោះបង់'
+      }).then(res => {
+        if (res.isConfirmed) {
+          showLoader('កំពុងលុបគណនី', 'សូមរង់ចាំមួយភ្លែត...');
+          google.script.run
+            .withSuccessHandler(() => {
+              hideLoader();
+              loadAdminUsers();
+              Swal.fire('បានលុប', 'គណនីត្រូវបានលុបចេញពីប្រព័ន្ធ។', 'success');
+            })
+            .withFailureHandler(err => {
+              hideLoader();
+              Swal.fire('បរាជ័យ', err.message, 'error');
+            })
+            .adminDeleteUser(currentUser.username, targetUsername);
+        }
+      });
+    }
+
+    function handleManualBackup() {
+      showLoader('កំពុងបង្កើតឯកសារ Backup', 'កំពុងចម្លងទិន្នន័យទៅ Google Drive...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoader();
+          Swal.fire('Backup ជោគជ័យ', `ឯកសារបម្រុងទុក៖ ${res.fileName}`, 'success');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        })
+        .triggerManualBackup(currentUser.username);
+    }
+
+    function handleSetupAutoBackup() {
+      showLoader('កំពុងកំណត់កាលវិភាគ Backup', 'សូមរង់ចាំមួយភ្លែត...');
+      google.script.run
+        .withSuccessHandler(() => {
+          hideLoader();
+          Swal.fire('បានកំណត់រួចរាល់', 'ប្រព័ន្ធនឹងធ្វើការ Backup ដោយស្វ័យប្រវត្តិរៀងរាល់ថ្ងៃសុក្រ ម៉ោង ៥:០០ ល្ងាច។', 'success');
+        })
+        .withFailureHandler(err => {
+          hideLoader();
+          Swal.fire('បរាជ័យ', err.message, 'error');
+        })
+        .setupWeeklyAutoBackupTrigger(currentUser.username);
+    }
+
+    function populateSelect(id, items, placeholder, selectedVal = '') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = `<option value="">${placeholder}</option>` +
+        items.map(item => `<option value="${escapeHtml(item)}" ${item === selectedVal ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

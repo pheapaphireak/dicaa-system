@@ -1,0 +1,203 @@
+(function () {
+  if (typeof window.google !== 'undefined' && window.google.script) return;
+
+  // ដាក់ Web App URL (/exec) របស់អ្នកនៅត្រង់នេះ៖
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxol-3cAnDFOFvZdkk99X7qcRaxRGsOlfQgC_3C0qj3eyE6kMPl77in1cjjT6-0am1Iyg/exec';
+
+  let state = {
+    offices: [],
+    meetingTypes: [],
+    records: [],
+    adminUsers: []
+  };
+
+  async function requestGet(paramsObj) {
+    if (!WEB_APP_URL || WEB_APP_URL.includes('YOUR_WEB_APP_URL_HERE')) {
+      throw new Error('សូមដាក់ Web App URL (/exec) ពិតរបស់អ្នកក្នុង WEB_APP_URL ជាមុនសិន។');
+    }
+    const qs = new URLSearchParams(paramsObj).toString();
+    const res = await fetch(`${WEB_APP_URL}?${qs}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Failed to fetch from Sheet');
+    return data;
+  }
+
+  async function requestPost(action, payload) {
+    if (!WEB_APP_URL || WEB_APP_URL.includes('YOUR_WEB_APP_URL_HERE')) {
+      throw new Error('សូមដាក់ Web App URL (/exec) ពិតរបស់អ្នកក្នុង WEB_APP_URL ជាមុនសិន។');
+    }
+    const res = await fetch(WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, data: payload })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Failed to write to Sheet');
+    return data;
+  }
+
+  function buildRunner() {
+    let onSuccess = null;
+    let onFailure = null;
+
+    const runner = {
+      withSuccessHandler(cb) { onSuccess = cb; return runner; },
+      withFailureHandler(cb) { onFailure = cb; return runner; },
+
+      getPublicConfig() {
+        requestGet({ action: 'getPublicConfig' })
+          .then(d => {
+            state.offices = d.offices || [];
+            if (onSuccess) {
+              onSuccess({
+                offices: state.offices,
+                logoDataUrl: d.logoDataUrl || ''
+              });
+            }
+          })
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      loginUser(username, password) {
+        requestPost('loginUser', { username, password })
+          .then(res => onSuccess && onSuccess(res.user))
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      getFastStartupData(username) {
+        requestGet({ action: 'getFastStartupData', username: username || '' })
+          .then(d => {
+            state.offices = d.offices || state.offices;
+            state.meetingTypes = d.meetingTypes || state.meetingTypes;
+            state.records = d.records || state.records;
+            state.adminUsers = d.adminUsers || state.adminUsers;
+
+            const profile = d.profile || {
+              username,
+              fullName: username,
+              office: state.offices[0] || '',
+              role: 'User',
+              email: '',
+              avatarUrl: ''
+            };
+
+            if (onSuccess) {
+              onSuccess({
+                profile,
+                offices: state.offices,
+                meetingTypes: state.meetingTypes,
+                records: state.records,
+                adminUsers: state.adminUsers
+              });
+            }
+          })
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      getMeetingData(username) {
+        requestGet({ action: 'getMeetingData', username: username || '' })
+          .then(d => {
+            state.records = d.records || [];
+            if (onSuccess) {
+              onSuccess({
+                offices: d.offices || state.offices,
+                meetingTypes: d.meetingTypes || state.meetingTypes,
+                records: state.records
+              });
+            }
+          })
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      submitMeetingRecord(payload) {
+        requestPost('submitMeetingRecord', payload)
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      updateMeetingRecord(payload) {
+        requestPost('updateMeetingRecord', payload)
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      deleteMeetingRecord(rowIndex, username) {
+        requestPost('deleteMeetingRecord', { rowIndex, username })
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      getAllUsersForAdmin() {
+        onSuccess && onSuccess(state.adminUsers);
+      },
+
+      updateOwnProfile(payload) {
+        requestPost('updateOwnProfile', payload)
+          .then(res => onSuccess && onSuccess(res.user))
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      changeOwnPassword(username, oldPw, newPw) {
+        requestPost('changeOwnPassword', { username, oldPw, newPw })
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      registerUser(payload) {
+        requestPost('registerUser', payload)
+          .then(res => onSuccess && onSuccess(res.user))
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      sendPasswordResetOtp(email) {
+        requestPost('sendPasswordResetOtp', { email })
+          .then(res => onSuccess && onSuccess(res))
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      resetPasswordWithOtp(email, otp, newPassword) {
+        requestPost('resetPasswordWithOtp', { email, otp, newPassword })
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      adminCreateUser(adminUsername, userData) {
+        requestPost('adminCreateUser', { adminUsername, userData })
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      updateUserRoleByAdmin(adminUsername, targetUsername, newRole) {
+        requestPost('updateUserRoleByAdmin', { adminUsername, targetUsername, newRole })
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      adminDeleteUser(adminUsername, targetUsername) {
+        requestPost('adminDeleteUser', { adminUsername, targetUsername })
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      triggerManualBackup(adminUsername) {
+        requestPost('triggerManualBackup', { adminUsername })
+          .then(res => onSuccess && onSuccess(res))
+          .catch(err => onFailure && onFailure(err));
+      },
+
+      setupWeeklyAutoBackupTrigger(adminUsername) {
+        requestPost('setupWeeklyAutoBackupTrigger', { adminUsername })
+          .then(() => onSuccess && onSuccess())
+          .catch(err => onFailure && onFailure(err));
+      }
+    };
+
+    return runner;
+  }
+
+  window.google = {
+    script: {
+      get run() { return buildRunner(); }
+    }
+  };
+})();
