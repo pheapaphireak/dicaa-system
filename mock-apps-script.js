@@ -3,23 +3,49 @@
 
   // ដាក់ Web App URL (/exec) របស់អ្នកនៅត្រង់នេះ (fallback សម្រាប់ប្រើ local ពេលមិនមាន /api/config)៖
   const DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxol-3cAnDFOFvZdkk99X7qcRaxRGsOlfQgC_3C0qj3eyE6kMPl77in1cjjT6-0am1Iyg/exec';
+  const URL_CACHE_KEY = 'moeys_gas_url_v1';
   let resolvedWebAppUrl = '';
+  let configPromise = null;
 
-  async function getWebAppUrl() {
-    if (resolvedWebAppUrl) return resolvedWebAppUrl;
-    try {
-      const res = await fetch('/api/config', { cache: 'no-store' });
-      if (res.ok) {
-        const cfg = await res.json();
-        if (cfg && cfg.webAppUrl) {
-          resolvedWebAppUrl = cfg.webAppUrl;
-          return resolvedWebAppUrl;
+  try {
+    resolvedWebAppUrl = sessionStorage.getItem(URL_CACHE_KEY) || '';
+  } catch (_) {}
+
+  function getWebAppUrl() {
+    if (resolvedWebAppUrl) return Promise.resolve(resolvedWebAppUrl);
+    if (configPromise) return configPromise;
+
+    configPromise = (async () => {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 1200) : null;
+      try {
+        const res = await fetch('/api/config', {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (res.ok) {
+          const cfg = await res.json();
+          if (cfg && cfg.webAppUrl) {
+            resolvedWebAppUrl = cfg.webAppUrl;
+          }
         }
+      } catch (_) {
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-    } catch (_) {}
-    resolvedWebAppUrl = DEFAULT_WEB_APP_URL;
-    return resolvedWebAppUrl;
+
+      if (!resolvedWebAppUrl) resolvedWebAppUrl = DEFAULT_WEB_APP_URL;
+      try {
+        sessionStorage.setItem(URL_CACHE_KEY, resolvedWebAppUrl);
+      } catch (_) {}
+      return resolvedWebAppUrl;
+    })();
+
+    return configPromise;
   }
+
+  // Pre-warm config immediately while the rest of the page parses
+  getWebAppUrl();
 
   let state = {
     offices: [],

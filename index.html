@@ -6,6 +6,8 @@
   <title>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន - ប្រព័ន្ធកត់ត្រាការប្រជុំ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="./mock-apps-script.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -602,6 +604,164 @@
       font-weight: 700;
     }
 
+    /* ==================== MEETINGS THUMBNAIL GRID ==================== */
+    .meetings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .meeting-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 76, 129, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+    .meeting-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(15, 76, 129, 0.10);
+    }
+    .meeting-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meeting-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .meeting-type-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .meeting-date-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .meeting-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1.45;
+    }
+    .meeting-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .meeting-meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.45;
+    }
+    .meeting-meta-label {
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .meeting-summary-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .meeting-card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meetings-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .pagination-info {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .pagination-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .app-footer {
       background: #ffffff;
       color: var(--muted);
@@ -664,6 +824,103 @@
     }
     .profile-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
 
+    #printArea { display: none; }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea {
+        display: block !important;
+        color: #0f172a;
+        background: #ffffff;
+        font-family: 'Battambang', 'Plus Jakarta Sans', sans-serif;
+        font-size: 13px;
+      }
+      .print-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 2px solid #0f4c81;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      .print-logo {
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #0f4c81;
+        flex-shrink: 0;
+      }
+      .print-logo img { width: 100%; height: 100%; object-fit: contain; }
+      .print-org h2 {
+        font-family: 'Moul', serif;
+        font-size: 15px;
+        color: #0f4c81;
+        margin: 0 0 2px;
+        font-weight: 400;
+      }
+      .print-org h3 {
+        font-size: 13px;
+        color: #1e293b;
+        margin: 0;
+        font-weight: 700;
+      }
+      .print-title {
+        text-align: center;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f4c81;
+        margin: 8px 0 12px;
+      }
+      .print-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        color: #475569;
+        margin-bottom: 10px;
+      }
+      .print-detail-table, .print-list-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .print-detail-table th, .print-detail-table td {
+        border: 1px solid #cbd5e1;
+        padding: 8px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .print-detail-table th {
+        width: 28%;
+        background: #f8fafc;
+        color: #0f4c81;
+        font-weight: 700;
+      }
+      .print-list-table { font-size: 11.5px; }
+      .print-list-table th, .print-list-table td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+        word-break: break-word;
+      }
+      .print-list-table th {
+        background: #f1f5f9;
+        color: #0f4c81;
+        font-weight: 700;
+      }
+      .print-footer {
+        margin-top: 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #64748b;
+      }
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -700,7 +957,7 @@
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
           <label>ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
-          <input type="text" id="loginUser" class="form-control" placeholder="បញ្ចូល Username (ឧ. demo.admin)..." required>
+          <input type="text" id="loginUser" class="form-control" placeholder="Username (ឧ. aphireak)..." required>
         </div>
         <div class="form-group">
           <label>ពាក្យសម្ងាត់ (Password)</label>
@@ -735,8 +992,8 @@
           <input type="text" id="regUser" class="form-control"
                  onkeydown="if(event.key===' ') return false;"
                  oninput="filterEnglishUsername(this, 'userLangHint')"
-                 placeholder="ឧ. sok.dara" required>
-          <div id="userLangHint" class="hint-error">⚠️ មិនអនុញ្ញាតឱ្យមានដកឃ្លា ឬអក្សរខ្មែរឡើយ (ប្រើបានតែអក្សរអង់គ្លេស លេខ និង _ . -)</div>
+                 placeholder="ឧ. pheap.aphireak" required>
+          <div id="userLangHint" class="hint-error">⚠️ ប្រើបានតែអក្សរអង់គ្លេស លេខ និង _ . -</div>
         </div>
         <div class="form-group">
           <label>ពាក្យសម្ងាត់ (Password)</label>
@@ -805,7 +1062,7 @@
           <button type="button" id="btnResetPw" class="btn btn-success w-100" onclick="handleResetPassword()">កំណត់ពាក្យសម្ងាត់ថ្មី</button>
         </div>
         <div style="text-align:center; margin-top:14px;">
-          <button type="button" class="link-btn" onclick="switchAuthTab('login')">← ត្រឡប់ទៅផ្ទាំងចូលប្រើប្រាស់</button>
+          <button type="button" class="link-btn" onclick="switchAuthTab('login')">← ត្រឡប់ទៅផ្ទាំងដំបូង</button>
         </div>
       </div>
     </div>
@@ -912,40 +1169,26 @@
           <div class="card">
             <div class="card-header">
               <div class="card-title">តារាងតាមដានការប្រជុំ និងអ្នកតំណាង</div>
-              <button id="btnAddMeeting" class="btn btn-primary hidden" onclick="openMeetingModal()">+ កត់ត្រាការប្រជុំថ្មី</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline" onclick="printMeetingsList()">🖨️ បោះពុម្ពតារាង</button>
+                <button id="btnAddMeeting" class="btn btn-primary hidden" onclick="openMeetingModal()">+ កត់ត្រាការប្រជុំថ្មី</button>
+              </div>
             </div>
 
             <div class="filters-bar">
-              <input type="text" id="filterSearch" class="form-control" placeholder="🔍 ស្វែងរកឈ្មោះការប្រជុំ អ្នកចូលរួម..." oninput="renderMeetingsTable()">
-              <select id="filterOffice" class="form-control" onchange="renderMeetingsTable()">
+              <input type="text" id="filterSearch" class="form-control" placeholder="🔍 ស្វែងរកឈ្មោះការប្រជុំ អ្នកចូលរួម..." oninput="onMeetingFilterChange()">
+              <select id="filterOffice" class="form-control" onchange="onMeetingFilterChange()">
                 <option value="">-- គ្រប់ការិយាល័យ --</option>
               </select>
-              <select id="filterType" class="form-control" onchange="renderMeetingsTable()">
+              <select id="filterType" class="form-control" onchange="onMeetingFilterChange()">
                 <option value="">-- គ្រប់ប្រភេទការប្រជុំ --</option>
               </select>
             </div>
 
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>ល.រ</th>
-                    <th>ឈ្មោះការប្រជុំ</th>
-                    <th>ប្រភេទ</th>
-                    <th>កាលបរិច្ឆេទ</th>
-                    <th>អ្នកចូលរួម / តំណាង</th>
-                    <th>ការិយាល័យទទួលបន្ទុក</th>
-                    <th>ស្ថាប័នពាក់ព័ន្ធ</th>
-                    <th>សង្ខេបលទ្ធផល</th>
-                    <th>ឯកសារ</th>
-                    <th>សកម្មភាព</th>
-                  </tr>
-                </thead>
-                <tbody id="meetingsTableBody">
-                  <tr><td colspan="10" style="text-align:center; padding:24px;">កំពុងផ្ទុកទិន្នន័យ...</td></tr>
-                </tbody>
-              </table>
+            <div id="meetingsGrid" class="meetings-grid">
+              <div class="meetings-empty">កំពុងផ្ទុកទិន្នន័យ...</div>
             </div>
+            <div id="meetingsPagination" class="pagination-bar"></div>
           </div>
         </div>
 
@@ -1049,6 +1292,7 @@
                 <tbody id="adminUsersTableBody"></tbody>
               </table>
             </div>
+            <div id="adminUsersPagination" class="pagination-bar"></div>
           </div>
         </div>
       </main>
@@ -1057,6 +1301,17 @@
         <strong>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន — ក្រសួងអប់រំ យុវជន និងកីឡា</strong>
         <div>📍 អគារលេខ ៨០ មហាវិថីព្រះនរោត្តម សង្កាត់ទន្លេបាសាក់ ខណ្ឌចំការមន រាជធានីភ្នំពេញ</div>
       </footer>
+    </div>
+  </div>
+
+  <div id="meetingDetailModal" class="modal-backdrop" onclick="if(event.target===this) closeMeetingDetailModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="card-title">ព័ត៌មានលម្អិតនៃការប្រជុំ</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeMeetingDetailModal()">✕</button>
+      </div>
+      <div id="meetingDetailBody"></div>
+      <div id="meetingDetailFooter" style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);"></div>
     </div>
   </div>
 
@@ -1176,6 +1431,7 @@
       </form>
     </div>
   </div>
+  <div id="printArea"></div>
   <script>
     let currentUser = null;
     let allMeetings = [];
@@ -1631,7 +1887,31 @@
         .changeOwnPassword(currentUser.username, document.getElementById('oldPw').value, document.getElementById('newPw').value);
     }
 
-    function loadAllMeetings() {
+    function syncCachedMeetings() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY_DATA) || 'null');
+        if (cached && cached.profile) {
+          cached.records = allMeetings;
+          cached.offices = allOffices;
+          cached.meetingTypes = allMeetingTypes;
+          localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(cached));
+        }
+      } catch (e) {}
+    }
+
+    function showQuickToast(title, icon = 'success') {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon,
+        title,
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true
+      });
+    }
+
+    function loadAllMeetings(silent = false) {
       google.script.run
         .withSuccessHandler(res => {
           allMeetings = res.records || [];
@@ -1644,9 +1924,10 @@
 
           updateStats();
           renderMeetingsTable();
+          syncCachedMeetings();
         })
         .withFailureHandler(err => {
-          Swal.fire('កំហុសទាញទិន្នន័យ', err.message, 'error');
+          if (!silent) Swal.fire('កំហុសទាញទិន្នន័យ', err.message, 'error');
         })
         .getMeetingData(currentUser.username);
     }
@@ -1661,59 +1942,351 @@
       document.getElementById('statMyOffice').textContent = officeCount;
     }
 
-    function renderMeetingsTable() {
+    const RECORDER_CACHE_KEY = 'moeys_ic_recorders_v1';
+
+    function getMeetingSignature(m) {
+      return `${(m.meetingName || '').trim()}|${(m.meetingDate || '').trim()}|${(m.roleDept || '').trim()}`;
+    }
+
+    function saveLocalRecorder(payload) {
+      if (!payload || !payload.createdBy) return;
+      try {
+        const map = JSON.parse(localStorage.getItem(RECORDER_CACHE_KEY) || '{}');
+        map[getMeetingSignature(payload)] = payload.createdBy;
+        localStorage.setItem(RECORDER_CACHE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getLocalRecorder(m) {
+      try {
+        const map = JSON.parse(localStorage.getItem(RECORDER_CACHE_KEY) || '{}');
+        return map[getMeetingSignature(m)] || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getMeetingRecorder(m) {
+      if (!m) return '—';
+      const explicit = m.createdBy || m.recordedBy || m.insertedBy || m.submittedBy;
+      if (explicit) {
+        const text = String(explicit).trim();
+        const dashIdx = text.indexOf(' - ');
+        return dashIdx !== -1 ? text.slice(dashIdx + 3).trim() : text;
+      }
+      const rawUser = m.username || '';
+      if (rawUser) {
+        const userTag = `(@${String(rawUser).replace(/^@/, '')})`;
+        return m.roleDept ? `${m.roleDept} ${userTag}` : userTag;
+      }
+      const localNote = getLocalRecorder(m);
+      if (localNote) return localNote;
+      return m.roleDept || '—';
+    }
+
+    function getFilteredMeetings() {
       const q = (document.getElementById('filterSearch').value || '').toLowerCase();
       const fOff = document.getElementById('filterOffice').value;
       const fType = document.getElementById('filterType').value;
-      const role = (currentUser.role || '').toLowerCase();
 
-      const filtered = allMeetings.filter(m => {
+      return allMeetings.filter(m => {
         const matchQ = !q ||
           (m.meetingName || '').toLowerCase().includes(q) ||
           (m.participants || '').toLowerCase().includes(q) ||
-          (m.organization || '').toLowerCase().includes(q);
+          (m.organization || '').toLowerCase().includes(q) ||
+          getMeetingRecorder(m).toLowerCase().includes(q);
         const matchO = !fOff || m.roleDept === fOff;
         const matchT = !fType || m.meetingType === fType;
         return matchQ && matchO && matchT;
       });
+    }
 
-      const tbody = document.getElementById('meetingsTableBody');
+    function buildPrintShell(titleText, bodyHtml, extraMeta = '') {
+      const logoHtml = document.getElementById('topLogoBox')?.innerHTML || 'MoEYS';
+      const printedAt = new Date().toLocaleString('km-KH');
+      const printerName = currentUser ? (currentUser.fullName || currentUser.username || '') : '';
+      return `
+        <div class="print-header">
+          <div class="print-logo">${logoHtml}</div>
+          <div class="print-org">
+            <h2>ក្រសួងអប់រំ យុវជន និងកីឡា</h2>
+            <h3>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</h3>
+          </div>
+        </div>
+        <div class="print-title">${escapeHtml(titleText)}</div>
+        <div class="print-meta">
+          <span>${extraMeta ? escapeHtml(extraMeta) : ''}</span>
+          <span>កាលបរិច្ឆេទបោះពុម្ព៖ ${escapeHtml(printedAt)}</span>
+        </div>
+        ${bodyHtml}
+        <div class="print-footer">
+          <span>អ្នកបោះពុម្ព៖ ${escapeHtml(printerName)}</span>
+          <span>ប្រព័ន្ធតាមដានការប្រជុំ MoEYS-IC</span>
+        </div>
+      `;
+    }
+
+    function triggerPrintHtml(html) {
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = html;
+      window.print();
+    }
+
+    function printMeeting(rowIndex) {
+      const m = allMeetings.find(r => r.rowIndex === rowIndex);
+      if (!m) return;
+
+      const docText = m.documentUrl ? escapeHtml(m.documentUrl) : 'គ្មាន';
+      const detailHtml = `
+        <table class="print-detail-table">
+          <tr><th>ឈ្មោះការប្រជុំ</th><td><strong>${escapeHtml(m.meetingName || '')}</strong></td></tr>
+          <tr><th>ប្រភេទការប្រជុំ</th><td>${escapeHtml(m.meetingType || '')}</td></tr>
+          <tr><th>កាលបរិច្ឆេទ</th><td>${escapeHtml(m.meetingDate || '')}</td></tr>
+          <tr><th>អ្នកចូលរួម / តំណាង</th><td>${escapeHtml(m.participants || '')}</td></tr>
+          <tr><th>ការិយាល័យទទួលបន្ទុក</th><td>${escapeHtml(m.roleDept || '')}</td></tr>
+          <tr><th>ស្ថាប័នពាក់ព័ន្ធ</th><td>${escapeHtml(m.organization || '')}</td></tr>
+          <tr><th>សង្ខេបលទ្ធផល</th><td>${escapeHtml(m.summary || 'គ្មាន')}</td></tr>
+          <tr><th>អ្នកកត់ត្រា</th><td>${escapeHtml(getMeetingRecorder(m))}</td></tr>
+          <tr><th>តំណភ្ជាប់ឯកសារ</th><td>${docText}</td></tr>
+        </table>
+      `;
+      triggerPrintHtml(buildPrintShell('កំណត់ត្រាការប្រជុំលម្អិត', detailHtml, `ការិយាល័យ៖ ${m.roleDept || '—'}`));
+    }
+
+    function printMeetingsList() {
+      const filtered = getFilteredMeetings();
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">មិនមានទិន្នន័យការប្រជុំទេ</td></tr>';
+        Swal.fire('គ្មានទិន្នន័យ', 'មិនមានទិន្នន័យការប្រជុំសម្រាប់បោះពុម្ពទេ។', 'info');
         return;
       }
 
-      tbody.innerHTML = filtered.map((m, idx) => {
+      const fOff = document.getElementById('filterOffice').value;
+      const fType = document.getElementById('filterType').value;
+      const filterDesc = [
+        fOff ? `ការិយាល័យ៖ ${fOff}` : 'គ្រប់ការិយាល័យ',
+        fType ? `ប្រភេទ៖ ${fType}` : 'គ្រប់ប្រភេទ',
+        `សរុប៖ ${filtered.length} កំណត់ត្រា`
+      ].join(' | ');
+
+      const rowsHtml = filtered.map((m, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(m.meetingName || '')}</strong></td>
+          <td>${escapeHtml(m.meetingType || '')}</td>
+          <td style="white-space:nowrap;">${escapeHtml(m.meetingDate || '')}</td>
+          <td>${escapeHtml(m.participants || '')}</td>
+          <td>${escapeHtml(m.roleDept || '')}</td>
+          <td>${escapeHtml(m.organization || '')}</td>
+          <td>${escapeHtml(m.summary || '')}</td>
+          <td>${escapeHtml(getMeetingRecorder(m))}</td>
+        </tr>
+      `).join('');
+
+      const tableHtml = `
+        <table class="print-list-table">
+          <thead>
+            <tr>
+              <th>ល.រ</th>
+              <th>ឈ្មោះការប្រជុំ</th>
+              <th>ប្រភេទ</th>
+              <th>កាលបរិច្ឆេទ</th>
+              <th>អ្នកចូលរួម / តំណាង</th>
+              <th>ការិយាល័យ</th>
+              <th>ស្ថាប័នពាក់ព័ន្ធ</th>
+              <th>សង្ខេបលទ្ធផល</th>
+              <th>អ្នកកត់ត្រា</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+      triggerPrintHtml(buildPrintShell('របាយការណ៍តាមដានការប្រជុំ និងអ្នកតំណាង', tableHtml, filterDesc));
+    }
+
+    const PAGE_SIZE = 6;
+    let meetingsPage = 1;
+    let adminUsersPage = 1;
+    let allAdminUsers = [];
+
+    function onMeetingFilterChange() {
+      meetingsPage = 1;
+      renderMeetingsTable();
+    }
+
+    function goMeetingsPage(page) {
+      meetingsPage = page;
+      renderMeetingsTable();
+    }
+
+    function goAdminUsersPage(page) {
+      adminUsersPage = page;
+      renderAdminUsersTable();
+    }
+
+    function renderPagination(containerId, totalItems, currentPage, onPageFnName) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      if (totalItems <= PAGE_SIZE) {
+        container.innerHTML = '';
+        container.style.display = 'none';
+        return;
+      }
+
+      container.style.display = 'flex';
+      const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+      const safePage = Math.max(1, Math.min(currentPage, totalPages));
+      const startNum = (safePage - 1) * PAGE_SIZE + 1;
+      const endNum = Math.min(safePage * PAGE_SIZE, totalItems);
+
+      const pages = [];
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || Math.abs(p - safePage) <= 1) {
+          pages.push(p);
+        } else if (pages[pages.length - 1] !== '...') {
+          pages.push('...');
+        }
+      }
+
+      const pageButtons = pages.map(p => {
+        if (p === '...') return '<span style="padding:0 4px; color:var(--muted);">...</span>';
+        return `<button type="button" class="page-btn ${p === safePage ? 'active' : ''}" onclick="${onPageFnName}(${p})">${p}</button>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="pagination-info">បង្ហាញ ${startNum}–${endNum} នៃ ${totalItems}</div>
+        <div class="pagination-btns">
+          <button type="button" class="page-btn" onclick="${onPageFnName}(${safePage - 1})" ${safePage <= 1 ? 'disabled' : ''}>◀ មុន</button>
+          ${pageButtons}
+          <button type="button" class="page-btn" onclick="${onPageFnName}(${safePage + 1})" ${safePage >= totalPages ? 'disabled' : ''}>បន្ទាប់ ▶</button>
+        </div>
+      `;
+    }
+
+    function renderMeetingsTable() {
+      const role = (currentUser.role || '').toLowerCase();
+      const filtered = getFilteredMeetings();
+
+      const grid = document.getElementById('meetingsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="meetings-empty">មិនមានទិន្នន័យការប្រជុំទេ</div>';
+        renderPagination('meetingsPagination', 0, 1, 'goMeetingsPage');
+        return;
+      }
+
+      const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+      if (meetingsPage > totalPages) meetingsPage = totalPages;
+      if (meetingsPage < 1) meetingsPage = 1;
+      const startIdx = (meetingsPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+      grid.innerHTML = pageItems.map((m, idx) => {
+        const displayNum = startIdx + idx + 1;
         const canEdit = role === 'admin' || (role === 'editor' && m.roleDept === currentUser.office);
         const docBtn = m.documentUrl
           ? `<a href="${escapeHtml(m.documentUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 មើលឯកសារ</a>`
-          : '<span style="color:#94a3b8; font-size:12px;">គ្មាន</span>';
+          : '<span style="color:#94a3b8; font-size:12px;">គ្មានឯកសារ</span>';
 
-        const actionBtns = canEdit
-          ? `<div style="display:flex; gap:5px;">
-               <button class="btn btn-outline btn-sm" onclick="openMeetingModal(${m.rowIndex})">✏️</button>
-               <button class="btn btn-danger btn-sm" onclick="handleDeleteMeeting(${m.rowIndex})">🗑️</button>
-             </div>`
-          : '<span style="color:#94a3b8; font-size:12px;">—</span>';
+        const editBtns = canEdit
+          ? `<button class="btn btn-outline btn-sm" onclick="openMeetingModal(${m.rowIndex})" title="កែប្រែ">✏️</button>
+             <button class="btn btn-danger btn-sm" onclick="handleDeleteMeeting(${m.rowIndex})" title="លុប">🗑️</button>`
+          : '';
 
         return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${escapeHtml(m.meetingName)}</strong></td>
-            <td>${escapeHtml(m.meetingType)}</td>
-            <td style="white-space:nowrap;">${escapeHtml(m.meetingDate)}</td>
-            <td>${escapeHtml(m.participants)}</td>
-            <td><span class="tag-office">${escapeHtml(m.roleDept)}</span></td>
-            <td>${escapeHtml(m.organization)}</td>
-            <td>${escapeHtml(m.summary)}</td>
-            <td>${docBtn}</td>
-            <td>${actionBtns}</td>
-          </tr>
+          <div class="meeting-card" onclick="openMeetingDetailModal(${m.rowIndex})" title="ចុចដើម្បីមើលលម្អិត">
+            <div class="meeting-card-top">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="meeting-num">#${displayNum}</span>
+                <span class="meeting-type-badge">${escapeHtml(m.meetingType || '—')}</span>
+              </div>
+              <span class="meeting-date-text">📅 ${escapeHtml(m.meetingDate || '—')}</span>
+            </div>
+
+            <div class="meeting-card-title">${escapeHtml(m.meetingName || '')}</div>
+
+            <div class="meeting-card-meta">
+              <div class="meeting-meta-row">
+                <span class="tag-office">${escapeHtml(m.roleDept || '—')}</span>
+              </div>
+              <div class="meeting-meta-row">
+                <span class="meeting-meta-label">អ្នកចូលរួម៖</span>
+                <span>${escapeHtml(m.participants || '—')}</span>
+              </div>
+              <div class="meeting-meta-row">
+                <span class="meeting-meta-label">ស្ថាប័ន៖</span>
+                <span>${escapeHtml(m.organization || '—')}</span>
+              </div>
+              <div class="meeting-meta-row">
+                <span class="meeting-meta-label">អ្នកកត់ត្រា៖</span>
+                <span>${escapeHtml(getMeetingRecorder(m))}</span>
+              </div>
+            </div>
+
+            ${m.summary ? `<div class="meeting-summary-box" title="${escapeHtml(m.summary)}">${escapeHtml(m.summary)}</div>` : ''}
+
+            <div class="meeting-card-footer" onclick="event.stopPropagation()">
+              <div>${docBtn}</div>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-outline btn-sm" onclick="openMeetingDetailModal(${m.rowIndex})" title="មើលលម្អិត">👁️</button>
+                <button class="btn btn-outline btn-sm" onclick="printMeeting(${m.rowIndex})" title="បោះពុម្ពកំណត់ត្រា">🖨️</button>
+                ${editBtns}
+              </div>
+            </div>
+          </div>
         `;
       }).join('');
+      renderPagination('meetingsPagination', filtered.length, meetingsPage, 'goMeetingsPage');
+    }
+
+    function openMeetingDetailModal(rowIndex) {
+      const m = allMeetings.find(r => String(r.rowIndex) === String(rowIndex));
+      if (!m) return;
+
+      const docRow = m.documentUrl
+        ? `<a href="${escapeHtml(m.documentUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 បើកឯកសារភ្ជាប់</a>`
+        : '<span style="color:#94a3b8;">គ្មានឯកសារភ្ជាប់</span>';
+
+      document.getElementById('meetingDetailBody').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13.5px;">
+          <div style="font-size:16px; font-weight:700; color:var(--primary-dark); line-height:1.45;">
+            ${escapeHtml(m.meetingName || '')}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="meeting-type-badge">${escapeHtml(m.meetingType || '—')}</span>
+            <span class="tag-office">${escapeHtml(m.roleDept || '—')}</span>
+            <span class="meeting-date-text">📅 ${escapeHtml(m.meetingDate || '—')}</span>
+          </div>
+          <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+            <div><strong>អ្នកចូលរួម / តំណាង៖</strong> ${escapeHtml(m.participants || '—')}</div>
+            <div><strong>ស្ថាប័នពាក់ព័ន្ធ៖</strong> ${escapeHtml(m.organization || '—')}</div>
+            <div><strong>អ្នកកត់ត្រា៖</strong> ${escapeHtml(getMeetingRecorder(m))}</div>
+            <div><strong>ឯកសារ៖</strong> ${docRow}</div>
+          </div>
+          <div>
+            <div style="font-weight:700; color:var(--primary-dark); margin-bottom:6px;">សង្ខេបលទ្ធផល៖</div>
+            <div style="background:#ffffff; border:1px solid var(--border); border-radius:12px; padding:12px; white-space:pre-wrap; line-height:1.6;">${escapeHtml(m.summary || 'គ្មាន')}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('meetingDetailFooter').innerHTML = `
+        ${m.documentUrl ? `<a href="${escapeHtml(m.documentUrl)}" target="_blank" rel="noopener" class="btn btn-outline">📄 បើកឯកសារភ្ជាប់</a>` : ''}
+        <button type="button" class="btn btn-outline" onclick="printMeeting(${m.rowIndex})">🖨️ បោះពុម្ព</button>
+        <button type="button" class="btn btn-primary" onclick="closeMeetingDetailModal()">បិទ</button>
+      `;
+
+      document.getElementById('meetingDetailModal').style.display = 'flex';
+    }
+
+    function closeMeetingDetailModal() {
+      document.getElementById('meetingDetailModal').style.display = 'none';
     }
 
     function openMeetingModal(rowIndex = null) {
+      if (rowIndex && Number(rowIndex) < 0) {
+        showQuickToast('កំពុងធ្វើសមកាលកម្មទិន្នន័យ សូមរង់ចាំបន្តិច...', 'info');
+        return;
+      }
       populateSelect('mType', allMeetingTypes, '-- ជ្រើសរើសប្រភេទ --');
       populateSelect('mOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --');
 
@@ -1760,8 +2333,14 @@
       btn.disabled = true;
 
       const rowIndex = document.getElementById('editRowIndex').value;
+      const recorderNote = [
+        currentUser.office || '',
+        currentUser.username ? `(@${String(currentUser.username).replace(/^@/, '')})` : ''
+      ].filter(Boolean).join(' ');
+
       const payload = {
         username: currentUser.username,
+        createdBy: recorderNote || currentUser.username,
         rowIndex: rowIndex,
         meetingName: document.getElementById('mName').value,
         meetingType: document.getElementById('mType').value,
@@ -1793,13 +2372,52 @@
     }
 
     function sendMeetingPayload(payload, rowIndex, btn) {
-      showLoader('កំពុងរក្សាទុកឯកសារ', 'សូមកុំបិទផ្ទាំងនេះ...');
+      const hasFile = Boolean(payload.fileData);
+      showLoader(
+        hasFile ? 'កំពុងផ្ទុកឡើងឯកសារ' : 'កំពុងរក្សាទុកព័ត៌មាន',
+        hasFile ? 'សូមកុំបិទផ្ទាំងនេះ...' : 'សូមរង់ចាំមួយភ្លែត...'
+      );
+
       const runner = google.script.run
         .withSuccessHandler(() => {
           hideLoader();
           btn.disabled = false;
+          if (rowIndex) {
+            const idx = allMeetings.findIndex(r => String(r.rowIndex) === String(rowIndex));
+            if (idx !== -1) {
+              allMeetings[idx] = {
+                ...allMeetings[idx],
+                meetingName: payload.meetingName,
+                meetingType: payload.meetingType,
+                meetingDate: payload.meetingDate,
+                participants: payload.participants,
+                roleDept: payload.roleDept,
+                organization: payload.organization,
+                summary: payload.summary,
+                documentUrl: payload.docLink || allMeetings[idx].documentUrl
+              };
+            }
+          } else {
+            saveLocalRecorder(payload);
+            allMeetings.unshift({
+              rowIndex: -Date.now(),
+              meetingName: payload.meetingName,
+              meetingType: payload.meetingType,
+              meetingDate: payload.meetingDate,
+              participants: payload.participants,
+              roleDept: payload.roleDept,
+              organization: payload.organization,
+              summary: payload.summary,
+              documentUrl: payload.docLink || '',
+              createdBy: payload.createdBy,
+              username: payload.username
+            });
+          }
           closeMeetingModal();
-          loadAllMeetings();
+          updateStats();
+          renderMeetingsTable();
+          syncCachedMeetings();
+          loadAllMeetings(true);
           Swal.fire('ជោគជ័យ', 'ទិន្នន័យការប្រជុំត្រូវបានរក្សាទុក!', 'success');
         })
         .withFailureHandler(err => {
@@ -1816,6 +2434,10 @@
     }
 
     function handleDeleteMeeting(rowIndex) {
+      if (Number(rowIndex) < 0) {
+        showQuickToast('កំពុងធ្វើសមកាលកម្មទិន្នន័យ សូមរង់ចាំបន្តិច...', 'info');
+        return;
+      }
       Swal.fire({
         title: 'បញ្ជាក់ការលុប',
         text: 'តើអ្នកពិតជាចង់លុបកំណត់ត្រាការប្រជុំនេះមែនទេ?',
@@ -1830,7 +2452,11 @@
           google.script.run
             .withSuccessHandler(() => {
               hideLoader();
-              loadAllMeetings();
+              allMeetings = allMeetings.filter(m => String(m.rowIndex) !== String(rowIndex));
+              updateStats();
+              renderMeetingsTable();
+              syncCachedMeetings();
+              loadAllMeetings(true);
               Swal.fire('បានលុប', 'ទិន្នន័យត្រូវបានលុបចេញពីប្រព័ន្ធ។', 'success');
             })
             .withFailureHandler(err => {
@@ -1843,8 +2469,24 @@
     }
 
     function renderAdminUsersTable(users) {
+      if (Array.isArray(users)) {
+        allAdminUsers = users;
+      }
+      const list = allAdminUsers;
       const tbody = document.getElementById('adminUsersTableBody');
-      tbody.innerHTML = users.map(u => `
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">មិនមានគណនីអ្នកប្រើប្រាស់ទេ</td></tr>';
+        renderPagination('adminUsersPagination', 0, 1, 'goAdminUsersPage');
+        return;
+      }
+
+      const totalPages = Math.ceil(list.length / PAGE_SIZE);
+      if (adminUsersPage > totalPages) adminUsersPage = totalPages;
+      if (adminUsersPage < 1) adminUsersPage = 1;
+      const startIdx = (adminUsersPage - 1) * PAGE_SIZE;
+      const pageItems = list.slice(startIdx, startIdx + PAGE_SIZE);
+
+      tbody.innerHTML = pageItems.map(u => `
         <tr>
           <td><strong>${escapeHtml(u.username)}</strong></td>
           <td>${escapeHtml(u.fullName)}</td>
@@ -1866,6 +2508,7 @@
           </td>
         </tr>
       `).join('');
+      renderPagination('adminUsersPagination', list.length, adminUsersPage, 'goAdminUsersPage');
     }
 
     function loadAdminUsers() {
