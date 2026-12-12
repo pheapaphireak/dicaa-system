@@ -13,6 +13,25 @@
 
   function getWebAppUrl() {
     if (resolvedWebAppUrl) return Promise.resolve(resolvedWebAppUrl);
+
+    // If a valid default URL is configured, use it immediately without blocking on /api/config,
+    // and refresh /api/config in the background in case Vercel overrides WEB_BASE_URL.
+    if (DEFAULT_WEB_APP_URL && !DEFAULT_WEB_APP_URL.includes('YOUR_WEB_APP_URL_HERE')) {
+      resolvedWebAppUrl = DEFAULT_WEB_APP_URL;
+      if (!configPromise) {
+        configPromise = fetch('/api/config', { cache: 'no-store' })
+          .then(res => (res.ok ? res.json() : null))
+          .then(cfg => {
+            if (cfg && cfg.webAppUrl) {
+              resolvedWebAppUrl = cfg.webAppUrl;
+              try { sessionStorage.setItem(URL_CACHE_KEY, resolvedWebAppUrl); } catch (_) {}
+            }
+          })
+          .catch(() => {});
+      }
+      return Promise.resolve(resolvedWebAppUrl);
+    }
+
     if (configPromise) return configPromise;
 
     configPromise = (async () => {

@@ -394,15 +394,15 @@
       left: 14px;
       bottom: 14px;
       width: calc(var(--sidebar-w) - 14px);
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 20px;
-      padding: 16px 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 22px;
+      padding: 18px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       z-index: 900;
-      box-shadow: 0 10px 30px rgba(15, 76, 129, 0.07);
+      box-shadow: 0 12px 32px rgba(15, 76, 129, 0.09);
       transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       overflow-x: hidden;
     }
@@ -414,10 +414,12 @@
     .nav-section-label {
       font-size: 11px;
       font-weight: 700;
-      color: #94a3b8;
+      color: #64748b;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      padding: 2px 12px 6px;
+      letter-spacing: 0.7px;
+      padding: 2px 12px 10px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid #eef2f6;
       white-space: nowrap;
       transition: opacity 0.2s;
     }
@@ -465,21 +467,46 @@
       stroke-width: 2.1;
     }
     .nav-btn:hover {
-      background: #f8fafc;
-      color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      transform: translateX(4px);
+    }
+    .sidebar-nav.collapsed .nav-btn:hover {
+      transform: none;
     }
     .nav-btn:hover .nav-icon-box {
-      background: var(--primary-light);
+      background: #ffffff;
       color: var(--primary);
+      box-shadow: 0 3px 8px rgba(15, 76, 129, 0.12);
     }
     .nav-btn.active {
-      background: linear-gradient(135deg, var(--primary) 0%, #1d6fa5 100%);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, #1d6fa5 100%);
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(15, 76, 129, 0.24);
+      box-shadow: 0 8px 20px rgba(15, 76, 129, 0.28);
+      transform: translateX(2px);
+    }
+    .sidebar-nav.collapsed .nav-btn.active {
+      transform: none;
+    }
+    .nav-btn.active::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3.5px;
+      height: 54%;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
+    }
+    .sidebar-nav.collapsed .nav-btn.active::before {
+      display: none;
     }
     .nav-btn.active .nav-icon-box {
       background: rgba(255, 255, 255, 0.18);
       color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.35);
     }
 
     .sidebar-status-box {
@@ -501,11 +528,29 @@
       margin-bottom: 3px;
     }
     .status-dot {
+      position: relative;
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--success);
       box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+      animation: statusDotPulse 1.8s ease-in-out infinite;
+    }
+    .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(5, 150, 105, 0.55);
+      animation: statusRingPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes statusDotPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    @keyframes statusRingPing {
+      0% { transform: scale(1); opacity: 0.75; }
+      75%, 100% { transform: scale(2.4); opacity: 0; }
     }
 
     .sidebar-nav.collapsed .nav-btn {
@@ -957,6 +1002,74 @@
     }
 
     .hidden { display: none !important; }
+    .swal2-icon.no-border-swal-icon {
+      border: none !important;
+      background: transparent !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 12px auto 6px !important;
+    }
+    .swal2-icon.no-border-swal-icon svg {
+      animation: warnTrianglePop 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both,
+                 warnTrianglePulse 1.6s ease-in-out 0.65s infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes warnTrianglePop {
+      0% { transform: scale(0.5) rotate(0deg); opacity: 0; }
+      35% { transform: scale(1.12) rotate(-6deg); opacity: 1; }
+      55% { transform: scale(1.06) rotate(6deg); }
+      75% { transform: scale(1.02) rotate(-3deg); }
+      90% { transform: scale(1.01) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes warnTrianglePulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(229, 57, 53, 0)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 10px rgba(229, 57, 53, 0.45)); }
+    }
+
+    /* ==================== GLOBAL ICON ANIMATIONS ==================== */
+    .nav-icon-box,
+    .nav-icon-box svg,
+    .hamburger-btn svg,
+    .pw-toggle-btn,
+    .top-logo,
+    .logo-circle,
+    .btn,
+    .btn-sm {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+    }
+    .nav-btn:hover .nav-icon-box,
+    .nav-btn:hover .nav-icon-box svg {
+      transform: scale(1.12) rotate(-4deg);
+    }
+    .nav-btn.active .nav-icon-box svg {
+      animation: iconGentlePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hamburger-btn:hover svg {
+      transform: scale(1.12);
+    }
+    .pw-toggle-btn:hover {
+      transform: translateY(-50%) scale(1.16);
+    }
+    .top-logo:hover,
+    .logo-circle:hover {
+      transform: scale(1.06);
+    }
+    .btn-sm:hover {
+      transform: translateY(-1px) scale(1.06);
+    }
+    .btn-sm:active,
+    .btn:active {
+      transform: scale(0.96);
+    }
+    .swal2-icon:not(.no-border-swal-icon) {
+      animation: iconGentlePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes iconGentlePop {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -1412,8 +1525,8 @@
         </div>
         <div class="grid-2">
           <div class="form-group">
-            <label>បង្ហោះឯកសារកំណត់ហេតុ (PDF / រូបភាព)</label>
-            <input type="file" id="mDocFile" class="form-control" accept=".pdf,.doc,.docx,image/*">
+            <label>បង្ហោះឯកសារកំណត់ហេតុ (PDF / រូបភាព - ទំហំតូចជាង 10MB)</label>
+            <input type="file" id="mDocFile" class="form-control" accept=".pdf,.doc,.docx,image/*" onchange="validateFileSizeLimit(this)">
           </div>
           <div class="form-group">
             <label>ឬ បញ្ចូលតំណភ្ជាប់ឯកសារ (Google Drive Link)</label>
@@ -1563,21 +1676,22 @@
     }
     window.addEventListener('DOMContentLoaded', () => {
       populateSelect('regPosition', POSITIONS, '-- ជ្រើសរើសតួនាទី --');
+      let hasCachedCfg = false;
       try {
         const cachedCfg = JSON.parse(localStorage.getItem(CACHE_KEY_CFG) || 'null');
-        if (cachedCfg) applyPublicConfig(cachedCfg);
+        if (cachedCfg) {
+          applyPublicConfig(cachedCfg);
+          hasCachedCfg = true;
+        }
       } catch (e) {}
 
-      google.script.run.withSuccessHandler(cfg => {
-        localStorage.setItem(CACHE_KEY_CFG, JSON.stringify(cfg));
-        applyPublicConfig(cfg);
-      }).getPublicConfig();
-
       const saved = localStorage.getItem('moeys_ic_user');
+      let startedLoggedIn = false;
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
           if (parsed && parsed.username) {
+            startedLoggedIn = true;
             const cachedBundle = JSON.parse(localStorage.getItem(CACHE_KEY_DATA) || 'null');
             if (cachedBundle && cachedBundle.profile && cachedBundle.profile.username === parsed.username) {
               applyStartupBundle(cachedBundle);
@@ -1592,14 +1706,20 @@
               })
               .withFailureHandler(() => {
                 hideLoader();
-                localStorage.removeItem('moeys_ic_user');
-                localStorage.removeItem(CACHE_KEY_DATA);
               })
               .getFastStartupData(parsed.username);
           }
         } catch (e) {
           hideLoader();
         }
+      }
+
+      // Avoid competing with getFastStartupData when config is already cached
+      if (!startedLoggedIn || !hasCachedCfg) {
+        google.script.run.withSuccessHandler(cfg => {
+          localStorage.setItem(CACHE_KEY_CFG, JSON.stringify(cfg));
+          applyPublicConfig(cfg);
+        }).getPublicConfig();
       }
     });
 
@@ -1923,13 +2043,34 @@
       }
     }
 
+    const MAX_DOC_UPLOAD_MB = 10;
+    const MAX_AVATAR_UPLOAD_MB = 2;
+
+    function validateFileSizeLimit(input, maxMb = MAX_DOC_UPLOAD_MB) {
+      const file = input && input.files && input.files[0];
+      if (!file) return true;
+      if (file.size > maxMb * 1024 * 1024) {
+        input.value = '';
+        Swal.fire({
+          title: 'ឯកសារធំពេក',
+          text: `សូមជ្រើសរើសឯកសារដែលមានទំហំតូចជាង ឬស្មើ ${maxMb}MB។`,
+          iconHtml: `<svg width="76" height="76" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M28.5 8.8c1.5-2.7 5.5-2.7 7 0l22.2 39.5c1.5 2.7-.4 6-3.5 6H9.8c-3.1 0-5-3.3-3.5-6L28.5 8.8z" fill="#e53935"/>
+            <path d="M29.9 13.6c.9-1.6 3.3-1.6 4.2 0l19.1 34c.9 1.6-.3 3.6-2.1 3.6H12.9c-1.8 0-3-2-2.1-3.6l19.1-34z" stroke="#ffffff" stroke-width="2.4" fill="none"/>
+            <rect x="29.6" y="24" width="4.8" height="15" rx="2.4" fill="#ffffff"/>
+            <circle cx="32" cy="44.2" r="2.7" fill="#ffffff"/>
+          </svg>`,
+          customClass: { icon: 'no-border-swal-icon' }
+        });
+        return false;
+      }
+      return true;
+    }
+
     function previewProfileImage(input) {
+      if (!validateFileSizeLimit(input, MAX_AVATAR_UPLOAD_MB)) return;
       const file = input.files[0];
       if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        input.value = '';
-        return Swal.fire('ឯកសារធំពេក', 'សូមជ្រើសរើសរូបភាពដែលមានទំហំតូចជាង 2MB។', 'warning');
-      }
       const reader = new FileReader();
       reader.onload = e => {
         const dataUrl = e.target.result;
@@ -2502,6 +2643,10 @@
 
       const fileInput = document.getElementById('mDocFile');
       if (fileInput.files && fileInput.files[0]) {
+        if (!validateFileSizeLimit(fileInput)) {
+          btn.disabled = false;
+          return;
+        }
         const file = fileInput.files[0];
         const reader = new FileReader();
         reader.onload = ev => {
