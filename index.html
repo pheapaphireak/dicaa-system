@@ -984,6 +984,12 @@
           </select>
         </div>
         <div class="form-group">
+          <label>តួនាទី</label>
+          <select id="regPosition" class="form-control" required>
+            <option value="">-- ជ្រើសរើសតួនាទី --</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label>អាសយដ្ឋាន Gmail</label>
           <input type="email" id="regEmail" class="form-control" placeholder="example@gmail.com" required>
         </div>
@@ -1220,6 +1226,10 @@
                   <select id="profOffice" class="form-control" required></select>
                 </div>
                 <div class="form-group">
+                  <label>តួនាទី</label>
+                  <select id="profPosition" class="form-control" required></select>
+                </div>
+                <div class="form-group">
                   <label>អាសយដ្ឋាន Gmail</label>
                   <input type="email" id="profEmail" class="form-control" required>
                 </div>
@@ -1241,7 +1251,7 @@
                   <label>ពាក្យសម្ងាត់ថ្មី</label>
                   <div class="pw-wrapper">
                     <input type="password" id="newPw" class="form-control"
-                           oninput="checkPasswordStrength(this.value, 'change')" required>
+                           oninput="checkPasswordStrength(this.value, 'change'); checkChangePwMatch();" required>
                     <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('newPw', this)">👁️</button>
                   </div>
                   <div class="pw-strength-box" id="changeStrengthBox" style="display:none;">
@@ -1259,6 +1269,15 @@
                       <li id="changeRuleSpec">○ សញ្ញាពិសេស (@#$!...)</li>
                     </ul>
                   </div>
+                </div>
+                <div class="form-group">
+                  <label>បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</label>
+                  <div class="pw-wrapper">
+                    <input type="password" id="confirmNewPw" class="form-control"
+                           oninput="checkChangePwMatch()" placeholder="បញ្ចូលពាក្យសម្ងាត់ថ្មីម្តងទៀត..." required>
+                    <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('confirmNewPw', this)">👁️</button>
+                  </div>
+                  <div id="confirmPwHint" class="hint-error" style="display:none;">⚠️ ពាក្យសម្ងាត់ថ្មីទាំងពីរមិនដូចគ្នាទេ</div>
                 </div>
                 <button type="submit" id="btnChangePw" class="btn btn-success">ផ្លាស់ប្តូរពាក្យសម្ងាត់</button>
               </form>
@@ -1284,6 +1303,7 @@
                     <th>Username</th>
                     <th>គោត្តនាម និងនាម</th>
                     <th>ការិយាល័យ</th>
+                    <th>តួនាទី</th>
                     <th>Gmail</th>
                     <th>សិទ្ធិ (Role)</th>
                     <th>សកម្មភាព</th>
@@ -1396,6 +1416,10 @@
           <select id="admNewOffice" class="form-control" required></select>
         </div>
         <div class="form-group">
+          <label>តួនាទី *</label>
+          <select id="admNewPosition" class="form-control" required></select>
+        </div>
+        <div class="form-group">
           <label>អាសយដ្ឋាន Gmail *</label>
           <input type="email" id="admNewEmail" class="form-control" required>
         </div>
@@ -1442,6 +1466,13 @@
 
     const CACHE_KEY_DATA = 'moeys_ic_cached_data_v1';
     const CACHE_KEY_CFG = 'moeys_ic_cached_cfg_v1';
+    const POSITIONS = [
+      'ប្រធាននាយកដ្ឋាន',
+      'អនុប្រធាននាយកដ្ឋាន',
+      'ប្រធានការិយាល័យ',
+      'អនុប្រធានការិយាល័យ',
+      'មន្រ្តី'
+    ];
 
     function showLoader(title = 'កំពុងទាញទិន្នន័យ', sub = 'សូមរង់ចាំមួយភ្លែត...') {
       document.getElementById('loaderText').textContent = title;
@@ -1482,6 +1513,7 @@
       window.google = { script: { run } };
     }
     window.addEventListener('DOMContentLoaded', () => {
+      populateSelect('regPosition', POSITIONS, '-- ជ្រើសរើសតួនាទី --');
       try {
         const cachedCfg = JSON.parse(localStorage.getItem(CACHE_KEY_CFG) || 'null');
         if (cachedCfg) applyPublicConfig(cachedCfg);
@@ -1547,6 +1579,7 @@
       populateSelect('filterOffice', allOffices, '-- គ្រប់ការិយាល័យ --');
       populateSelect('filterType', allMeetingTypes, '-- គ្រប់ប្រភេទការប្រជុំ --');
       populateSelect('profOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --', currentUser.office);
+      populateSelect('profPosition', POSITIONS, '-- ជ្រើសរើសតួនាទី --', currentUser.position || '');
 
       updateStats();
       renderMeetingsTable();
@@ -1685,6 +1718,7 @@
       const payload = {
         fullName: document.getElementById('regFullName').value,
         office: document.getElementById('regOffice').value,
+        position: document.getElementById('regPosition').value,
         email: document.getElementById('regEmail').value,
         username: document.getElementById('regUser').value,
         password: document.getElementById('regPass').value
@@ -1790,6 +1824,7 @@
       document.getElementById('profFullName').value = currentUser.fullName || '';
       document.getElementById('profEmail').value = currentUser.email || '';
       populateSelect('profOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --', currentUser.office);
+      populateSelect('profPosition', POSITIONS, '-- ជ្រើសរើសតួនាទី --', currentUser.position || '');
     }
 
     function handleLogout() {
@@ -1841,6 +1876,7 @@
         username: currentUser.username,
         fullName: document.getElementById('profFullName').value,
         office: document.getElementById('profOffice').value,
+        position: document.getElementById('profPosition').value,
         email: document.getElementById('profEmail').value,
         avatarData: pendingAvatarBase64,
         avatarMime: pendingAvatarMime
@@ -1864,8 +1900,29 @@
         .updateOwnProfile(payload);
     }
 
+    function checkChangePwMatch() {
+      const newPw = document.getElementById('newPw').value;
+      const confirmPw = document.getElementById('confirmNewPw').value;
+      const hint = document.getElementById('confirmPwHint');
+      if (!hint) return true;
+      const mismatch = confirmPw.length > 0 && newPw !== confirmPw;
+      hint.style.display = mismatch ? 'block' : 'none';
+      return !mismatch;
+    }
+
     function handleChangePassword(e) {
       e.preventDefault();
+      const oldPw = document.getElementById('oldPw').value;
+      const newPw = document.getElementById('newPw').value;
+      const confirmPw = document.getElementById('confirmNewPw').value;
+
+      if (newPw !== confirmPw) {
+        document.getElementById('confirmPwHint').style.display = 'block';
+        document.getElementById('confirmNewPw').focus();
+        Swal.fire('ពាក្យសម្ងាត់មិនដូចគ្នា', 'សូមបញ្ចូលពាក្យសម្ងាត់ថ្មីទាំងពីរដងឱ្យដូចគ្នា!', 'warning');
+        return;
+      }
+
       showLoader('កំពុងប្តូរពាក្យសម្ងាត់', 'សូមរង់ចាំមួយភ្លែត...');
       const btn = document.getElementById('btnChangePw');
       btn.disabled = true;
@@ -1876,6 +1933,8 @@
           btn.disabled = false;
           document.getElementById('oldPw').value = '';
           document.getElementById('newPw').value = '';
+          document.getElementById('confirmNewPw').value = '';
+          document.getElementById('confirmPwHint').style.display = 'none';
           document.getElementById('changeStrengthBox').style.display = 'none';
           Swal.fire('ជោគជ័យ', 'ពាក្យសម្ងាត់ត្រូវបានផ្លាស់ប្តូរដោយជោគជ័យ!', 'success');
         })
@@ -1884,7 +1943,7 @@
           btn.disabled = false;
           Swal.fire('បរាជ័យ', err.message, 'error');
         })
-        .changeOwnPassword(currentUser.username, document.getElementById('oldPw').value, document.getElementById('newPw').value);
+        .changeOwnPassword(currentUser.username, oldPw, newPw);
     }
 
     function syncCachedMeetings() {
@@ -1921,6 +1980,7 @@
           populateSelect('filterOffice', allOffices, '-- គ្រប់ការិយាល័យ --');
           populateSelect('filterType', allMeetingTypes, '-- គ្រប់ប្រភេទការប្រជុំ --');
           populateSelect('profOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --', currentUser.office);
+      populateSelect('profPosition', POSITIONS, '-- ជ្រើសរើសតួនាទី --', currentUser.position || '');
 
           updateStats();
           renderMeetingsTable();
@@ -2475,7 +2535,7 @@
       const list = allAdminUsers;
       const tbody = document.getElementById('adminUsersTableBody');
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">មិនមានគណនីអ្នកប្រើប្រាស់ទេ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">មិនមានគណនីអ្នកប្រើប្រាស់ទេ</td></tr>';
         renderPagination('adminUsersPagination', 0, 1, 'goAdminUsersPage');
         return;
       }
@@ -2491,6 +2551,7 @@
           <td><strong>${escapeHtml(u.username)}</strong></td>
           <td>${escapeHtml(u.fullName)}</td>
           <td>${escapeHtml(u.office)}</td>
+          <td>${escapeHtml(u.position || '—')}</td>
           <td>${escapeHtml(u.email)}</td>
           <td>
             <select class="form-control" style="padding:4px 8px; font-size:12.5px;"
@@ -2519,6 +2580,7 @@
 
     function openAdminCreateUserModal() {
       populateSelect('admNewOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --');
+      populateSelect('admNewPosition', POSITIONS, '-- ជ្រើសរើសតួនាទី --');
       document.getElementById('admNewUser').value = '';
       document.getElementById('admNewFullName').value = '';
       document.getElementById('admNewEmail').value = '';
@@ -2541,6 +2603,7 @@
         username: document.getElementById('admNewUser').value,
         fullName: document.getElementById('admNewFullName').value,
         office: document.getElementById('admNewOffice').value,
+        position: document.getElementById('admNewPosition').value,
         email: document.getElementById('admNewEmail').value,
         role: document.getElementById('admNewRole').value,
         password: document.getElementById('admNewPass').value
