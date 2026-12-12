@@ -1821,16 +1821,18 @@
               if (cachedBundle && cachedBundle.profile && cachedBundle.profile.username === parsed.username) {
                 applyStartupBundle(cachedBundle);
               } else {
-                showLoader('កំពុងផ្ទុកប្រព័ន្ធ', 'សូមរង់ចាំមួយភ្លែត...');
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('appScreen').style.display = 'flex';
+                document.querySelector('.topbar')?.classList.add('line-loading');
               }
               google.script.run
                 .withSuccessHandler(bundle => {
-                  hideLoader();
+                  document.querySelector('.topbar')?.classList.remove('line-loading');
                   localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
                   applyStartupBundle(bundle);
                 })
                 .withFailureHandler(() => {
-                  hideLoader();
+                  document.querySelector('.topbar')?.classList.remove('line-loading');
                 })
                 .getFastStartupData(parsed.username);
             }
@@ -2097,34 +2099,30 @@
       document.getElementById('btnAddMeeting').classList.toggle('hidden', role !== 'admin' && role !== 'editor');
       document.getElementById('navAdmin').classList.toggle('hidden', role !== 'admin');
 
+      hideLoader();
       if (user._startupBundle) {
-        hideLoader();
         localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(user._startupBundle));
         applyStartupBundle(user._startupBundle);
         return;
       }
 
-      let hasCachedData = false;
       try {
         const cachedBundle = JSON.parse(localStorage.getItem(CACHE_KEY_DATA) || 'null');
         if (cachedBundle && Array.isArray(cachedBundle.records)) {
-          hasCachedData = true;
-          hideLoader();
           applyStartupBundle({ ...cachedBundle, profile: user });
         }
       } catch (e) {}
 
-      if (!hasCachedData) {
-        showLoader('កំពុងរៀបចំផ្ទាំងការងារ', 'កំពុងទាញទិន្នន័យការប្រជុំ...');
-      }
-
+      document.querySelector('.topbar')?.classList.add('line-loading');
       google.script.run
         .withSuccessHandler(bundle => {
-          hideLoader();
+          document.querySelector('.topbar')?.classList.remove('line-loading');
           localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
           applyStartupBundle(bundle);
         })
-        .withFailureHandler(() => hideLoader())
+        .withFailureHandler(() => {
+          document.querySelector('.topbar')?.classList.remove('line-loading');
+        })
         .getFastStartupData(user.username);
     }
 
