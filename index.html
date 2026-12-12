@@ -1614,6 +1614,126 @@
 
     const CACHE_KEY_DATA = 'moeys_ic_cached_data_v1';
     const CACHE_KEY_CFG = 'moeys_ic_cached_cfg_v1';
+    const SESSION_META_KEY = 'moeys_ic_session_meta_v1';
+    const AWAY_TIMEOUT_MS = 5 * 60 * 1000;  // 5 minutes after leaving/closing app
+    const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes with no activity
+    let idleLogoutTimer = null;
+    let sessionIntervalId = null;
+    let sessionListenersBound = false;
+    let lastActivityWriteAt = 0;
+
+    function readSessionMeta() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSION_META_KEY) || 'null') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writeSessionMeta(patch) {
+      try {
+        const next = { ...readSessionMeta(), ...patch };
+        localStorage.setItem(SESSION_META_KEY, JSON.stringify(next));
+      } catch (e) {}
+    }
+
+    function clearSessionMeta() {
+      try { localStorage.removeItem(SESSION_META_KEY); } catch (e) {}
+    }
+
+    function isSessionExpiredOnStartup() {
+      const meta = readSessionMeta();
+      const now = Date.now();
+      if (!meta.lastActiveAt && !meta.hiddenAt) return true;
+      if (meta.hiddenAt && (now - meta.hiddenAt >= AWAY_TIMEOUT_MS)) return true;
+      if (meta.lastActiveAt && (now - meta.lastActiveAt >= AWAY_TIMEOUT_MS)) return true;
+      return false;
+    }
+
+    function forceSessionLogout(reason) {
+      if (!currentUser) return;
+      handleLogout();
+      hideLoader();
+      closeMeetingModal();
+      closeMeetingDetailModal();
+      closeAdminUserModal();
+
+      const msg = reason === 'away'
+        ? 'អ្នកបានចាកចេញពីកម្មវិធីលើសពី ៥ នាទី។ សូមចូលប្រព័ន្ធម្តងទៀត។'
+        : 'គណនីត្រូវបានចាកចេញដោយស្វ័យប្រវត្តិ ដោយសារមិនមានសកម្មភាពរយៈពេល ១០ នាទី។';
+      Swal.fire('ផុតសុពលភាពការចូលប្រើ', msg, 'info');
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(idleLogoutTimer);
+      if (!currentUser) return;
+      idleLogoutTimer = setTimeout(() => forceSessionLogout('idle'), IDLE_TIMEOUT_MS);
+    }
+
+    function recordUserActivity() {
+      if (!currentUser || document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - lastActivityWriteAt >= 5000) {
+        lastActivityWriteAt = now;
+        writeSessionMeta({ lastActiveAt: now, hiddenAt: null });
+      }
+      resetIdleTimer();
+    }
+
+    function checkSessionTimers() {
+      if (!currentUser) return;
+      const meta = readSessionMeta();
+      const now = Date.now();
+      if (meta.hiddenAt && (now - meta.hiddenAt >= AWAY_TIMEOUT_MS)) {
+        forceSessionLogout('away');
+        return;
+      }
+      if (meta.lastActiveAt && (now - meta.lastActiveAt >= IDLE_TIMEOUT_MS)) {
+        forceSessionLogout('idle');
+      }
+    }
+
+    function startSessionWatchers() {
+      const now = Date.now();
+      lastActivityWriteAt = now;
+      writeSessionMeta({ lastActiveAt: now, hiddenAt: null });
+      resetIdleTimer();
+
+      if (!sessionIntervalId) {
+        sessionIntervalId = setInterval(checkSessionTimers, 15000);
+      }
+
+      if (sessionListenersBound) return;
+      sessionListenersBound = true;
+
+      ['pointerdown', 'keydown', 'mousemove', 'scroll', 'touchstart', 'click'].forEach(evt => {
+        window.addEventListener(evt, recordUserActivity, { passive: true });
+      });
+
+      const markHidden = () => {
+        if (currentUser) writeSessionMeta({ hiddenAt: Date.now() });
+      };
+      const checkOnReturn = () => {
+        if (!currentUser) return;
+        const meta = readSessionMeta();
+        if (meta.hiddenAt && (Date.now() - meta.hiddenAt >= AWAY_TIMEOUT_MS)) {
+          forceSessionLogout('away');
+        } else {
+          const t = Date.now();
+          lastActivityWriteAt = t;
+          writeSessionMeta({ lastActiveAt: t, hiddenAt: null });
+          resetIdleTimer();
+        }
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') markHidden();
+        else checkOnReturn();
+      });
+      window.addEventListener('pagehide', markHidden);
+      window.addEventListener('beforeunload', markHidden);
+      window.addEventListener('focus', checkOnReturn);
+    }
     const POSITIONS = [
       'ប្រធាននាយកដ្ឋាន',
       'អនុប្រធាននាយកដ្ឋាន',
@@ -1691,23 +1811,29 @@
         try {
           const parsed = JSON.parse(saved);
           if (parsed && parsed.username) {
-            startedLoggedIn = true;
-            const cachedBundle = JSON.parse(localStorage.getItem(CACHE_KEY_DATA) || 'null');
-            if (cachedBundle && cachedBundle.profile && cachedBundle.profile.username === parsed.username) {
-              applyStartupBundle(cachedBundle);
+            if (isSessionExpiredOnStartup()) {
+              localStorage.removeItem('moeys_ic_user');
+              localStorage.removeItem(CACHE_KEY_DATA);
+              clearSessionMeta();
             } else {
-              showLoader('កំពុងផ្ទុកប្រព័ន្ធ', 'សូមរង់ចាំមួយភ្លែត...');
+              startedLoggedIn = true;
+              const cachedBundle = JSON.parse(localStorage.getItem(CACHE_KEY_DATA) || 'null');
+              if (cachedBundle && cachedBundle.profile && cachedBundle.profile.username === parsed.username) {
+                applyStartupBundle(cachedBundle);
+              } else {
+                showLoader('កំពុងផ្ទុកប្រព័ន្ធ', 'សូមរង់ចាំមួយភ្លែត...');
+              }
+              google.script.run
+                .withSuccessHandler(bundle => {
+                  hideLoader();
+                  localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
+                  applyStartupBundle(bundle);
+                })
+                .withFailureHandler(() => {
+                  hideLoader();
+                })
+                .getFastStartupData(parsed.username);
             }
-            google.script.run
-              .withSuccessHandler(bundle => {
-                hideLoader();
-                localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
-                applyStartupBundle(bundle);
-              })
-              .withFailureHandler(() => {
-                hideLoader();
-              })
-              .getFastStartupData(parsed.username);
           }
         } catch (e) {
           hideLoader();
@@ -1744,6 +1870,7 @@
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'flex';
+      startSessionWatchers();
 
       syncUserHeaderAndProfile();
 
@@ -1962,6 +2089,7 @@
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'flex';
+      startSessionWatchers();
 
       syncUserHeaderAndProfile();
 
@@ -1969,7 +2097,27 @@
       document.getElementById('btnAddMeeting').classList.toggle('hidden', role !== 'admin' && role !== 'editor');
       document.getElementById('navAdmin').classList.toggle('hidden', role !== 'admin');
 
-      showLoader('កំពុងរៀបចំផ្ទាំងការងារ', 'កំពុងទាញទិន្នន័យការប្រជុំ...');
+      if (user._startupBundle) {
+        hideLoader();
+        localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(user._startupBundle));
+        applyStartupBundle(user._startupBundle);
+        return;
+      }
+
+      let hasCachedData = false;
+      try {
+        const cachedBundle = JSON.parse(localStorage.getItem(CACHE_KEY_DATA) || 'null');
+        if (cachedBundle && Array.isArray(cachedBundle.records)) {
+          hasCachedData = true;
+          hideLoader();
+          applyStartupBundle({ ...cachedBundle, profile: user });
+        }
+      } catch (e) {}
+
+      if (!hasCachedData) {
+        showLoader('កំពុងរៀបចំផ្ទាំងការងារ', 'កំពុងទាញទិន្នន័យការប្រជុំ...');
+      }
+
       google.script.run
         .withSuccessHandler(bundle => {
           hideLoader();
@@ -2023,6 +2171,10 @@
     function handleLogout() {
       localStorage.removeItem('moeys_ic_user');
       localStorage.removeItem(CACHE_KEY_DATA);
+      clearSessionMeta();
+      clearTimeout(idleLogoutTimer);
+      clearInterval(sessionIntervalId);
+      sessionIntervalId = null;
       currentUser = null;
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('authScreen').style.display = 'flex';
