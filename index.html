@@ -683,6 +683,26 @@
       font-size: 12px;
       font-weight: 700;
     }
+    .status-pill-ongoing {
+      display: inline-block;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .status-pill-done {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
 
     /* ==================== MEETINGS THUMBNAIL GRID ==================== */
     .meetings-grid {
@@ -906,40 +926,58 @@
 
     #printArea { display: none; }
     @media print {
-      @page { size: A4; margin: 14mm; }
+      @page { size: A4 landscape; margin: 0; }
       body > *:not(#printArea) { display: none !important; }
       #printArea {
         display: block !important;
+        padding: 14mm;
+        box-sizing: border-box;
         color: #0f172a;
         background: #ffffff;
         font-family: 'Battambang', 'Plus Jakarta Sans', sans-serif;
         font-size: 13px;
       }
-      .print-header {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        border-bottom: 2px solid #0f4c81;
-        padding-bottom: 10px;
-        margin-bottom: 14px;
+      .print-motto {
+        text-align: center;
+        margin-bottom: 10px;
       }
-      .print-logo {
-        width: 56px;
-        height: 56px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        color: #0f4c81;
-        flex-shrink: 0;
-      }
-      .print-logo img { width: 100%; height: 100%; object-fit: contain; }
-      .print-org h2 {
+      .print-motto h1 {
         font-family: 'Moul', serif;
         font-size: 15px;
         color: #0f4c81;
         margin: 0 0 2px;
         font-weight: 400;
+      }
+      .print-motto p {
+        font-family: 'Moul', serif;
+        font-size: 13px;
+        color: #0f4c81;
+        margin: 0;
+      }
+      .print-header {
+        margin-bottom: 12px;
+      }
+      .print-org {
+        text-align: left;
+      }
+      .print-org h2 {
+        font-family: 'Moul', serif;
+        font-size: 14px;
+        color: #0f4c81;
+        margin: 0 0 2px;
+        font-weight: 400;
+      }
+      .print-org h3 {
+        font-size: 12.5px;
+        color: #1e293b;
+        margin: 0 0 2px;
+        font-weight: 700;
+      }
+      .print-org h4 {
+        font-size: 12.5px;
+        color: #1e293b;
+        margin: 0;
+        font-weight: 700;
       }
       .print-org h3 {
         font-size: 13px;
@@ -1337,6 +1375,11 @@
               <select id="filterType" class="form-control" onchange="onMeetingFilterChange()">
                 <option value="">-- គ្រប់ប្រភេទការប្រជុំ --</option>
               </select>
+              <select id="filterStatus" class="form-control" onchange="onMeetingFilterChange()">
+                <option value="">-- គ្រប់ស្ថានភាព --</option>
+                <option value="ប្រជុំបន្ត">🔄 ប្រជុំបន្ត</option>
+                <option value="បញ្ចប់">✅ បញ្ចប់</option>
+              </select>
             </div>
 
             <div id="meetingsGrid" class="meetings-grid">
@@ -1518,6 +1561,13 @@
         <div class="form-group">
           <label>អ្នកចូលរួម / តំណាងនាយកដ្ឋាន *</label>
           <input type="text" id="mParticipants" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>ស្ថានភាពកិច្ចប្រជុំ *</label>
+          <select id="mStatus" class="form-control" required>
+            <option value="ប្រជុំបន្ត">🔄 ប្រជុំបន្ត</option>
+            <option value="បញ្ចប់">✅ បញ្ចប់</option>
+          </select>
         </div>
         <div class="form-group">
           <label>សង្ខេបលទ្ធផលការប្រជុំ</label>
@@ -2169,6 +2219,7 @@
     function handleLogout() {
       localStorage.removeItem('moeys_ic_user');
       localStorage.removeItem(CACHE_KEY_DATA);
+      localStorage.removeItem('moeys_ic_guest_data_v1');
       clearSessionMeta();
       clearTimeout(idleLogoutTimer);
       clearInterval(sessionIntervalId);
@@ -2354,8 +2405,8 @@
 
           populateSelect('filterOffice', allOffices, '-- គ្រប់ការិយាល័យ --');
           populateSelect('filterType', allMeetingTypes, '-- គ្រប់ប្រភេទការប្រជុំ --');
-          populateSelect('profOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --', currentUser.office);
-      populateSelect('profPosition', POSITIONS, '-- ជ្រើសរើសតួនាទី --', currentUser.position || '');
+          populateSelect('profOffice', allOffices, '-- ជ្រើសរើសការិយាល័យ --', currentUser ? currentUser.office : '');
+          populateSelect('profPosition', POSITIONS, '-- ជ្រើសរើសតួនាទី --', currentUser ? (currentUser.position || '') : '');
 
           updateStats();
           renderMeetingsTable();
@@ -2364,20 +2415,50 @@
         .withFailureHandler(err => {
           if (!silent) Swal.fire('កំហុសទាញទិន្នន័យ', err.message, 'error');
         })
-        .getMeetingData(currentUser.username);
+        .getMeetingData(currentUser ? currentUser.username : '');
     }
 
     function updateStats() {
       document.getElementById('statTotal').textContent = allMeetings.length;
       const nowPrefix = new Date().toISOString().slice(0, 7);
       const monthCount = allMeetings.filter(m => (m.meetingDate || '').startsWith(nowPrefix)).length;
-      const officeCount = allMeetings.filter(m => m.roleDept === currentUser.office).length;
+      const officeCount = (currentUser && currentUser.office)
+        ? allMeetings.filter(m => m.roleDept === currentUser.office).length
+        : 0;
 
       document.getElementById('statMonth').textContent = monthCount;
       document.getElementById('statMyOffice').textContent = officeCount;
     }
 
     const RECORDER_CACHE_KEY = 'moeys_ic_recorders_v1';
+    const STATUS_CACHE_KEY = 'moeys_ic_meeting_status_v1';
+
+    function saveLocalMeetingStatus(payload) {
+      if (!payload || !payload.status) return;
+      try {
+        const map = JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || '{}');
+        map[getMeetingSignature(payload)] = payload.status;
+        localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getMeetingStatus(m) {
+      if (!m) return 'បញ្ចប់';
+      if (m.status) return String(m.status).trim();
+      try {
+        const map = JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || '{}');
+        return map[getMeetingSignature(m)] || 'បញ្ចប់';
+      } catch (e) {
+        return 'បញ្ចប់';
+      }
+    }
+
+    function renderStatusBadge(m) {
+      const st = getMeetingStatus(m);
+      return st === 'ប្រជុំបន្ត'
+        ? '<span class="status-pill-ongoing">🔄 ប្រជុំបន្ត</span>'
+        : '<span class="status-pill-done">✅ បញ្ចប់</span>';
+    }
 
     function getMeetingSignature(m) {
       return `${(m.meetingName || '').trim()}|${(m.meetingDate || '').trim()}|${(m.roleDept || '').trim()}`;
@@ -2423,6 +2504,7 @@
       const q = (document.getElementById('filterSearch').value || '').toLowerCase();
       const fOff = document.getElementById('filterOffice').value;
       const fType = document.getElementById('filterType').value;
+      const fStatus = document.getElementById('filterStatus')?.value || '';
 
       return allMeetings.filter(m => {
         const matchQ = !q ||
@@ -2432,32 +2514,26 @@
           getMeetingRecorder(m).toLowerCase().includes(q);
         const matchO = !fOff || m.roleDept === fOff;
         const matchT = !fType || m.meetingType === fType;
-        return matchQ && matchO && matchT;
+        const matchS = !fStatus || getMeetingStatus(m) === fStatus;
+        return matchQ && matchO && matchT && matchS;
       });
     }
 
-    function buildPrintShell(titleText, bodyHtml, extraMeta = '') {
-      const logoHtml = document.getElementById('topLogoBox')?.innerHTML || 'MoEYS';
-      const printedAt = new Date().toLocaleString('km-KH');
-      const printerName = currentUser ? (currentUser.fullName || currentUser.username || '') : '';
+    function buildPrintShell(titleText, bodyHtml) {
       return `
+        <div class="print-motto">
+          <h1>ព្រះរាជាណាចក្រកម្ពុជា</h1>
+          <p>ជាតិ សាសនា ព្រះមហាក្សត្រ</p>
+        </div>
         <div class="print-header">
-          <div class="print-logo">${logoHtml}</div>
           <div class="print-org">
             <h2>ក្រសួងអប់រំ យុវជន និងកីឡា</h2>
-            <h3>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</h3>
+            <h3>អគ្គលេខាធិការដ្ឋាន</h3>
+            <h4>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</h4>
           </div>
         </div>
         <div class="print-title">${escapeHtml(titleText)}</div>
-        <div class="print-meta">
-          <span>${extraMeta ? escapeHtml(extraMeta) : ''}</span>
-          <span>កាលបរិច្ឆេទបោះពុម្ព៖ ${escapeHtml(printedAt)}</span>
-        </div>
         ${bodyHtml}
-        <div class="print-footer">
-          <span>អ្នកបោះពុម្ព៖ ${escapeHtml(printerName)}</span>
-          <span>ប្រព័ន្ធតាមដានការប្រជុំ MoEYS-IC</span>
-        </div>
       `;
     }
 
@@ -2476,12 +2552,12 @@
         <table class="print-detail-table">
           <tr><th>ឈ្មោះការប្រជុំ</th><td><strong>${escapeHtml(m.meetingName || '')}</strong></td></tr>
           <tr><th>ប្រភេទការប្រជុំ</th><td>${escapeHtml(m.meetingType || '')}</td></tr>
+          <tr><th>ស្ថានភាព</th><td>${escapeHtml(getMeetingStatus(m))}</td></tr>
           <tr><th>កាលបរិច្ឆេទ</th><td>${escapeHtml(m.meetingDate || '')}</td></tr>
           <tr><th>អ្នកចូលរួម / តំណាង</th><td>${escapeHtml(m.participants || '')}</td></tr>
           <tr><th>ការិយាល័យទទួលបន្ទុក</th><td>${escapeHtml(m.roleDept || '')}</td></tr>
           <tr><th>ស្ថាប័នពាក់ព័ន្ធ</th><td>${escapeHtml(m.organization || '')}</td></tr>
           <tr><th>សង្ខេបលទ្ធផល</th><td>${escapeHtml(m.summary || 'គ្មាន')}</td></tr>
-          <tr><th>អ្នកកត់ត្រា</th><td>${escapeHtml(getMeetingRecorder(m))}</td></tr>
           <tr><th>តំណភ្ជាប់ឯកសារ</th><td>${docText}</td></tr>
         </table>
       `;
@@ -2508,12 +2584,12 @@
           <td>${idx + 1}</td>
           <td><strong>${escapeHtml(m.meetingName || '')}</strong></td>
           <td>${escapeHtml(m.meetingType || '')}</td>
+          <td style="white-space:nowrap;">${escapeHtml(getMeetingStatus(m))}</td>
           <td style="white-space:nowrap;">${escapeHtml(m.meetingDate || '')}</td>
           <td>${escapeHtml(m.participants || '')}</td>
           <td>${escapeHtml(m.roleDept || '')}</td>
           <td>${escapeHtml(m.organization || '')}</td>
           <td>${escapeHtml(m.summary || '')}</td>
-          <td>${escapeHtml(getMeetingRecorder(m))}</td>
         </tr>
       `).join('');
 
@@ -2524,12 +2600,12 @@
               <th>ល.រ</th>
               <th>ឈ្មោះការប្រជុំ</th>
               <th>ប្រភេទ</th>
+              <th>ស្ថានភាព</th>
               <th>កាលបរិច្ឆេទ</th>
               <th>អ្នកចូលរួម / តំណាង</th>
               <th>ការិយាល័យ</th>
               <th>ស្ថាប័នពាក់ព័ន្ធ</th>
               <th>សង្ខេបលទ្ធផល</th>
-              <th>អ្នកកត់ត្រា</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -2599,7 +2675,7 @@
     }
 
     function renderMeetingsTable() {
-      const role = (currentUser.role || '').toLowerCase();
+      const role = currentUser ? (currentUser.role || '').toLowerCase() : '';
       const filtered = getFilteredMeetings();
 
       const grid = document.getElementById('meetingsGrid');
@@ -2633,6 +2709,7 @@
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span class="meeting-num">#${displayNum}</span>
                 <span class="meeting-type-badge">${escapeHtml(m.meetingType || '—')}</span>
+                ${renderStatusBadge(m)}
               </div>
               <span class="meeting-date-text">📅 ${escapeHtml(m.meetingDate || '—')}</span>
             </div>
@@ -2689,6 +2766,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span class="meeting-type-badge">${escapeHtml(m.meetingType || '—')}</span>
+            ${renderStatusBadge(m)}
             <span class="tag-office">${escapeHtml(m.roleDept || '—')}</span>
             <span class="meeting-date-text">📅 ${escapeHtml(m.meetingDate || '—')}</span>
           </div>
@@ -2719,6 +2797,19 @@
     }
 
     function openMeetingModal(rowIndex = null) {
+      if (!currentUser) {
+        Swal.fire({
+          title: 'តម្រូវឱ្យចូលប្រព័ន្ធ',
+          text: 'អ្នកអាចមើលទិន្នន័យបានដោយមិនបាច់គណនី ប៉ុន្តែដើម្បីបញ្ចូល ឬកែប្រែទិន្នន័យ សូមចូលប្រព័ន្ធជាមុនសិន។',
+          icon: 'info',
+          showCancelButton: true,
+          confirmButtonText: 'ចូលប្រព័ន្ធ / ចុះឈ្មោះ',
+          cancelButtonText: 'បន្តមើលទិន្នន័យ'
+        }).then(res => {
+          if (res.isConfirmed) showAuthScreen();
+        });
+        return;
+      }
       if (rowIndex && Number(rowIndex) < 0) {
         showQuickToast('កំពុងធ្វើសមកាលកម្មទិន្នន័យ សូមរង់ចាំបន្តិច...', 'info');
         return;
@@ -2742,6 +2833,7 @@
         document.getElementById('mOrg').value = rec.organization;
         document.getElementById('mSummary').value = rec.summary;
         document.getElementById('mDocLink').value = rec.documentUrl;
+        document.getElementById('mStatus').value = getMeetingStatus(rec);
       } else {
         document.getElementById('meetingModalTitle').textContent = 'កត់ត្រាការប្រជុំថ្មី';
         document.getElementById('editRowIndex').value = '';
@@ -2752,6 +2844,7 @@
         document.getElementById('mOrg').value = '';
         document.getElementById('mSummary').value = '';
         document.getElementById('mDocLink').value = '';
+        document.getElementById('mStatus').value = 'ប្រជុំបន្ត';
       }
 
       document.getElementById('mDocFile').value = '';
@@ -2785,6 +2878,7 @@
         roleDept: document.getElementById('mOffice').value,
         organization: document.getElementById('mOrg').value,
         summary: document.getElementById('mSummary').value,
+        status: document.getElementById('mStatus').value,
         docLink: document.getElementById('mDocLink').value,
         fileData: '',
         fileName: '',
@@ -2822,6 +2916,7 @@
         .withSuccessHandler(() => {
           hideLoader();
           btn.disabled = false;
+          saveLocalMeetingStatus(payload);
           if (rowIndex) {
             const idx = allMeetings.findIndex(r => String(r.rowIndex) === String(rowIndex));
             if (idx !== -1) {
@@ -2834,6 +2929,7 @@
                 roleDept: payload.roleDept,
                 organization: payload.organization,
                 summary: payload.summary,
+                status: payload.status,
                 documentUrl: payload.docLink || allMeetings[idx].documentUrl
               };
             }
@@ -2848,6 +2944,7 @@
               roleDept: payload.roleDept,
               organization: payload.organization,
               summary: payload.summary,
+              status: payload.status,
               documentUrl: payload.docLink || '',
               createdBy: payload.createdBy,
               username: payload.username
