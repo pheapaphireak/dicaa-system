@@ -1575,12 +1575,14 @@
         </div>
         <div class="grid-2">
           <div class="form-group">
-            <label>បង្ហោះឯកសារកំណត់ហេតុ (PDF / រូបភាព - ទំហំតូចជាង 10MB)</label>
-            <input type="file" id="mDocFile" class="form-control" accept=".pdf,.doc,.docx,image/*" onchange="validateFileSizeLimit(this)">
+            <label>បង្ហោះឯកសារកំណត់ហេតុ (PDF / រូបភាព - អាចរើសច្រើន File, ១File ≤ 10MB)</label>
+            <input type="file" id="mDocFile" class="form-control" accept=".pdf,.doc,.docx,image/*" multiple onchange="handleMultiDocSelect(this)">
+            <div id="mDocFileList" style="margin-top:6px; font-size:12px; color:var(--muted);"></div>
           </div>
           <div class="form-group">
             <label>ឬ បញ្ចូលតំណភ្ជាប់ឯកសារ (Google Drive Link)</label>
-            <input type="url" id="mDocLink" class="form-control" placeholder="https://drive.google.com/...">
+            <div id="mExistingDocList" style="display:flex; flex-direction:column; gap:4px; margin-bottom:6px;"></div>
+            <textarea id="mDocLink" class="form-control" rows="2" oninput="renderExistingMeetingDocs()" placeholder="https://drive.google.com/... (អាចដាក់ច្រើនតំណភ្ជាប់ដោយចុះបន្ទាត់ ឬសញ្ញា ,)"></textarea>
           </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
@@ -2248,13 +2250,16 @@
     const MAX_AVATAR_UPLOAD_MB = 2;
 
     function validateFileSizeLimit(input, maxMb = MAX_DOC_UPLOAD_MB) {
-      const file = input && input.files && input.files[0];
-      if (!file) return true;
-      if (file.size > maxMb * 1024 * 1024) {
+      const files = input && input.files ? Array.from(input.files) : [];
+      if (!files.length) return true;
+      const tooBig = files.find(f => f.size > maxMb * 1024 * 1024);
+      if (tooBig) {
         input.value = '';
+        const listBox = document.getElementById('mDocFileList');
+        if (input.id === 'mDocFile' && listBox) listBox.innerHTML = '';
         Swal.fire({
           title: 'ឯកសារធំពេក',
-          text: `សូមជ្រើសរើសឯកសារដែលមានទំហំតូចជាង ឬស្មើ ${maxMb}MB។`,
+          text: `ឯកសារ "${tooBig.name}" ធំជាង ${maxMb}MB។ សូមជ្រើសរើសឯកសារដែលមានទំហំតូចជាង ឬស្មើ ${maxMb}MB។`,
           iconHtml: `<svg width="76" height="76" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M28.5 8.8c1.5-2.7 5.5-2.7 7 0l22.2 39.5c1.5 2.7-.4 6-3.5 6H9.8c-3.1 0-5-3.3-3.5-6L28.5 8.8z" fill="#e53935"/>
             <path d="M29.9 13.6c.9-1.6 3.3-1.6 4.2 0l19.1 34c.9 1.6-.3 3.6-2.1 3.6H12.9c-1.8 0-3-2-2.1-3.6l19.1-34z" stroke="#ffffff" stroke-width="2.4" fill="none"/>
@@ -2266,6 +2271,75 @@
         return false;
       }
       return true;
+    }
+
+    let selectedMeetingFiles = [];
+
+    function renderSelectedMeetingFiles() {
+      const listBox = document.getElementById('mDocFileList');
+      if (!listBox) return;
+      if (!selectedMeetingFiles.length) {
+        listBox.innerHTML = '';
+        return;
+      }
+      listBox.innerHTML = selectedMeetingFiles.map((f, i) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 6px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; margin-bottom:4px;">
+          <span>${i + 1}. ${escapeHtml(f.name)} (${(f.size / (1024 * 1024)).toFixed(2)} MB)</span>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px; font-size:11px;" onclick="removeSelectedMeetingFile(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeSelectedMeetingFile(index) {
+      selectedMeetingFiles.splice(index, 1);
+      renderSelectedMeetingFiles();
+    }
+
+    function handleMultiDocSelect(input) {
+      if (!validateFileSizeLimit(input, MAX_DOC_UPLOAD_MB)) return;
+      const incoming = Array.from(input.files || []);
+      incoming.forEach(file => {
+        const exists = selectedMeetingFiles.some(f => f.name === file.name && f.size === file.size);
+        if (!exists) selectedMeetingFiles.push(file);
+      });
+      input.value = '';
+      renderSelectedMeetingFiles();
+    }
+
+    function parseDocumentUrls(raw) {
+      if (!raw) return [];
+      return String(raw)
+        .split(/[\r\n,\s]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function renderExistingMeetingDocs() {
+      const box = document.getElementById('mExistingDocList');
+      const linkInput = document.getElementById('mDocLink');
+      if (!box || !linkInput) return;
+      const urls = parseDocumentUrls(linkInput.value);
+      if (!urls.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = urls.map((u, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 8px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; font-size:12px;">
+          <a href="${escapeHtml(u)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            📄 ឯកសារដែលមានស្រាប់ ${urls.length > 1 ? idx + 1 : ''}
+          </a>
+          <button type="button" class="btn btn-danger btn-sm" style="padding:1px 7px; font-size:11px;" onclick="removeExistingMeetingDoc(${idx})" title="លុបឯកសារនេះចេញ">✕ លុប</button>
+        </div>
+      `).join('');
+    }
+
+    function removeExistingMeetingDoc(index) {
+      const linkInput = document.getElementById('mDocLink');
+      if (!linkInput) return;
+      const urls = parseDocumentUrls(linkInput.value);
+      urls.splice(index, 1);
+      linkInput.value = urls.join('\n');
+      renderExistingMeetingDocs();
     }
 
     function previewProfileImage(input) {
@@ -2694,9 +2768,15 @@
       grid.innerHTML = pageItems.map((m, idx) => {
         const displayNum = startIdx + idx + 1;
         const canEdit = role === 'admin' || (role === 'editor' && m.roleDept === currentUser.office);
-        const docBtn = m.documentUrl
-          ? `<a href="${escapeHtml(m.documentUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 មើលឯកសារ</a>`
-          : '<span style="color:#94a3b8; font-size:12px;">គ្មានឯកសារ</span>';
+        const docUrls = parseDocumentUrls(m.documentUrl);
+        let docBtn = '<span style="color:#94a3b8; font-size:12px;">គ្មានឯកសារ</span>';
+        if (docUrls.length === 1) {
+          docBtn = `<a href="${escapeHtml(docUrls[0])}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 មើលឯកសារ</a>`;
+        } else if (docUrls.length > 1) {
+          docBtn = `<div style="display:flex; gap:4px; flex-wrap:wrap;">${docUrls.map((u, i) =>
+            `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 ឯកសារ ${i + 1}</a>`
+          ).join('')}</div>`;
+        }
 
         const editBtns = canEdit
           ? `<button class="btn btn-outline btn-sm" onclick="openMeetingModal(${m.rowIndex})" title="កែប្រែ">✏️</button>
@@ -2755,8 +2835,11 @@
       const m = allMeetings.find(r => String(r.rowIndex) === String(rowIndex));
       if (!m) return;
 
-      const docRow = m.documentUrl
-        ? `<a href="${escapeHtml(m.documentUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 បើកឯកសារភ្ជាប់</a>`
+      const docUrls = parseDocumentUrls(m.documentUrl);
+      const docRow = docUrls.length
+        ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">${docUrls.map((u, idx) =>
+            `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 ឯកសារ${docUrls.length > 1 ? ` ${idx + 1}` : ''}</a>`
+          ).join('')}</div>`
         : '<span style="color:#94a3b8;">គ្មានឯកសារភ្ជាប់</span>';
 
       document.getElementById('meetingDetailBody').innerHTML = `
@@ -2784,7 +2867,7 @@
       `;
 
       document.getElementById('meetingDetailFooter').innerHTML = `
-        ${m.documentUrl ? `<a href="${escapeHtml(m.documentUrl)}" target="_blank" rel="noopener" class="btn btn-outline">📄 បើកឯកសារភ្ជាប់</a>` : ''}
+        ${docUrls.map((u, idx) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" class="btn btn-outline">📄 ឯកសារ${docUrls.length > 1 ? ` ${idx + 1}` : ''}</a>`).join('')}
         <button type="button" class="btn btn-outline" onclick="printMeeting(${m.rowIndex})">🖨️ បោះពុម្ព</button>
         <button type="button" class="btn btn-primary" onclick="closeMeetingDetailModal()">បិទ</button>
       `;
@@ -2848,6 +2931,9 @@
       }
 
       document.getElementById('mDocFile').value = '';
+      selectedMeetingFiles = [];
+      renderSelectedMeetingFiles();
+      renderExistingMeetingDocs();
       officeSelect.disabled = (role === 'editor');
       document.getElementById('meetingModal').style.display = 'flex';
     }
@@ -2882,31 +2968,40 @@
         docLink: document.getElementById('mDocLink').value,
         fileData: '',
         fileName: '',
-        mimeType: ''
+        mimeType: '',
+        files: []
       };
 
-      const fileInput = document.getElementById('mDocFile');
-      if (fileInput.files && fileInput.files[0]) {
-        if (!validateFileSizeLimit(fileInput)) {
-          btn.disabled = false;
-          return;
-        }
-        const file = fileInput.files[0];
-        const reader = new FileReader();
-        reader.onload = ev => {
-          payload.fileName = file.name;
-          payload.mimeType = file.type;
-          payload.fileData = ev.target.result.split(',')[1];
+      const selectedFiles = selectedMeetingFiles.slice();
+      if (selectedFiles.length) {
+        Promise.all(selectedFiles.map(file => new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = ev => resolve({
+            fileName: file.name,
+            mimeType: file.type,
+            fileData: ev.target.result.split(',')[1]
+          });
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        }))).then(encodedFiles => {
+          payload.files = encodedFiles;
+          if (encodedFiles[0]) {
+            payload.fileName = encodedFiles[0].fileName;
+            payload.mimeType = encodedFiles[0].mimeType;
+            payload.fileData = encodedFiles[0].fileData;
+          }
           sendMeetingPayload(payload, rowIndex, btn);
-        };
-        reader.readAsDataURL(file);
+        }).catch(() => {
+          btn.disabled = false;
+          Swal.fire('បរាជ័យ', 'មិនអាចអានឯកសារបានទេ។', 'error');
+        });
       } else {
         sendMeetingPayload(payload, rowIndex, btn);
       }
     }
 
     function sendMeetingPayload(payload, rowIndex, btn) {
-      const hasFile = Boolean(payload.fileData);
+      const hasFile = Boolean((payload.files && payload.files.length) || payload.fileData);
       showLoader(
         hasFile ? 'កំពុងផ្ទុកឡើងឯកសារ' : 'កំពុងរក្សាទុកព័ត៌មាន',
         hasFile ? 'សូមកុំបិទផ្ទាំងនេះ...' : 'សូមរង់ចាំមួយភ្លែត...'
