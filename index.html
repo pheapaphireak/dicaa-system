@@ -21,16 +21,16 @@
       --gold: #facc15;
       --success: #059669;
       --danger: #dc2626;
-      --bg: #f1f5f9;
+      --bg: #ffffff;
       --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
       --radius: 16px;
-      --shadow: 0 4px 16px rgba(15, 76, 129, 0.05);
-      --header-h: 72px;
-      --sidebar-w: 268px;
-      --sidebar-collapsed-w: 84px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.03);
+      --header-h: 64px;
+      --sidebar-w: 248px;
+      --sidebar-collapsed-w: 76px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -154,16 +154,17 @@
       align-items: center;
       justify-content: center;
       padding: 24px 16px;
-      background: linear-gradient(135deg, #093256 0%, #0f4c81 55%, #1d6fa5 100%);
+      background: linear-gradient(125deg, #dbeafe 0%, #eef2ff 48%, #ffedd5 100%);
     }
     .auth-card {
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       width: 100%;
       max-width: 460px;
-      border-radius: 20px;
+      border-radius: 24px;
       padding: 32px 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.9);
     }
     .auth-header { text-align: center; margin-bottom: 24px; }
     .logo-circle {
@@ -286,24 +287,25 @@
       top: 0; left: 0; right: 0;
       height: var(--header-h);
       z-index: 950;
-      background: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary) 100%);
-      color: #fff;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      color: var(--text);
       padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      border-bottom: 2.5px solid var(--gold);
-      box-shadow: 0 2px 12px rgba(9, 50, 86, 0.18);
+      border-bottom: 1px solid #eef0f4;
+      box-shadow: none;
     }
     .topbar::after {
       content: '';
       position: absolute;
       left: 0;
       right: 0;
-      bottom: -2.5px;
-      height: 3px;
-      background: linear-gradient(90deg, transparent 0%, #fef08a 25%, #ffffff 50%, #f59e0b 75%, transparent 100%);
+      bottom: -1px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent 0%, #6366f1 25%, #facc15 55%, #f59e0b 80%, transparent 100%);
       background-size: 200% 100%;
       opacity: 0;
       pointer-events: none;
@@ -329,97 +331,97 @@
       gap: 14px;
     }
     .hamburger-btn {
-      width: 40px; height: 40px;
+      width: 38px; height: 38px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #374151;
       cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       transition: 0.2s;
       flex-shrink: 0;
     }
     .hamburger-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: var(--gold);
+      background: #f3f4f6;
+      border-color: #d1d5db;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
-      width: 46px; height: 46px;
+      width: 40px; height: 40px;
       border-radius: 50%;
       background: #fff;
-      border: 2px solid var(--gold);
+      border: 1.5px solid #e5e7eb;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; flex-shrink: 0;
       color: var(--primary); font-weight: 700; font-size: 11px;
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
-    .brand-text h1 { font-size: 12.5px; color: var(--gold); line-height: 1.3; }
-    .brand-text h2 { font-size: 13.5px; font-weight: 700; color: #ffffff; line-height: 1.35; }
+    .brand-text h1 { font-size: 11.5px; color: var(--primary); line-height: 1.25; }
+    .brand-text h2 { font-size: 13px; font-weight: 700; color: #111827; line-height: 1.3; }
 
     .user-area { display: flex; align-items: center; gap: 10px; }
     .user-pill {
       display: flex; align-items: center; gap: 9px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.18);
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
       padding: 4px 12px 4px 5px;
       border-radius: 999px;
       cursor: pointer;
       transition: 0.2s;
     }
-    .user-pill:hover { background: rgba(255,255,255,0.22); }
+    .user-pill:hover { background: #f3f4f6; }
     .avatar-sm {
-      width: 34px; height: 34px;
+      width: 32px; height: 32px;
       border-radius: 50%;
-      background: var(--gold);
+      background: var(--primary-light);
       color: var(--primary-dark);
       font-weight: 700;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; flex-shrink: 0;
-      border: 1.5px solid #fff;
+      border: 1.5px solid #e5e7eb;
     }
     .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
-    .user-meta { font-size: 11.5px; line-height: 1.25; }
-    .user-meta strong { display: block; font-size: 12.5px; color: #fff; }
+    .user-meta { font-size: 11.5px; line-height: 1.25; color: var(--muted); }
+    .user-meta strong { display: block; font-size: 12.5px; color: #111827; }
     .badge-role {
-      display: inline-block; padding: 0 6px; border-radius: 4px;
+      display: inline-block; padding: 1px 6px; border-radius: 999px;
       font-size: 10px; font-weight: 700;
-      background: var(--gold); color: var(--primary-dark);
+      background: #eef2ff; color: #4338ca;
     }
 
-    /* ==================== MODERN FLOATING PILL SIDEBAR ==================== */
+    /* ==================== MODERN DOCKED SAAS SIDEBAR ==================== */
     .sidebar-nav {
       position: fixed;
-      top: calc(var(--header-h) + 14px);
-      left: 14px;
-      bottom: 14px;
-      width: calc(var(--sidebar-w) - 14px);
-      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-      border: 1px solid #dbeafe;
-      border-radius: 22px;
-      padding: 18px 12px;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: #fafbfc;
+      border-right: 1px solid #eef0f4;
+      border-radius: 0;
+      padding: 16px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
       z-index: 900;
-      box-shadow: 0 12px 32px rgba(15, 76, 129, 0.09);
+      box-shadow: none;
       transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       overflow-x: hidden;
     }
     .sidebar-nav.collapsed {
-      width: calc(var(--sidebar-collapsed-w) - 14px);
-      padding: 16px 8px;
+      width: var(--sidebar-collapsed-w);
+      padding: 16px 10px;
     }
 
     .nav-section-label {
       font-size: 11px;
       font-weight: 700;
-      color: #64748b;
+      color: #9ca3af;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
-      padding: 2px 12px 10px;
-      margin-bottom: 2px;
-      border-bottom: 1px solid #eef2f6;
+      letter-spacing: 0.6px;
+      padding: 2px 10px 8px;
+      margin-bottom: 4px;
+      border-bottom: none;
       white-space: nowrap;
       transition: opacity 0.2s;
     }
@@ -435,86 +437,76 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: transparent;
       border: none;
-      padding: 10px 12px;
-      border-radius: 14px;
+      padding: 9px 10px;
+      border-radius: 10px;
       font-family: inherit;
       font-size: 13.5px;
-      font-weight: 700;
-      color: #475569;
+      font-weight: 600;
+      color: #4b5563;
       cursor: pointer;
-      transition: all 0.22s ease;
+      transition: all 0.16s ease;
       white-space: nowrap;
       text-align: left;
     }
     .nav-icon-box {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #f1f5f9;
-      color: #475569;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: transparent;
+      color: #6b7280;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.22s ease;
+      transition: all 0.16s ease;
     }
     .nav-icon-box svg {
       width: 18px;
       height: 18px;
-      stroke-width: 2.1;
+      stroke-width: 1.9;
     }
     .nav-btn:hover {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      transform: translateX(4px);
+      background: #f3f4f6;
+      color: #111827;
+      transform: none;
     }
     .sidebar-nav.collapsed .nav-btn:hover {
       transform: none;
     }
     .nav-btn:hover .nav-icon-box {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 3px 8px rgba(15, 76, 129, 0.12);
+      background: transparent;
+      color: #111827;
+      box-shadow: none;
     }
     .nav-btn.active {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, #1d6fa5 100%);
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(15, 76, 129, 0.28);
-      transform: translateX(2px);
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      box-shadow: none;
+      transform: none;
     }
     .sidebar-nav.collapsed .nav-btn.active {
       transform: none;
     }
     .nav-btn.active::before {
-      content: '';
-      position: absolute;
-      left: 4px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 3.5px;
-      height: 54%;
-      border-radius: 999px;
-      background: var(--gold);
-      box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
-    }
-    .sidebar-nav.collapsed .nav-btn.active::before {
       display: none;
     }
     .nav-btn.active .nav-icon-box {
-      background: rgba(255, 255, 255, 0.18);
-      color: var(--gold);
-      border: 1px solid rgba(250, 204, 21, 0.35);
+      background: #ffffff;
+      color: #2563eb;
+      border: 1px solid #dbeafe;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.1);
     }
 
     .sidebar-status-box {
       margin-top: auto;
-      background: linear-gradient(135deg, #f8fafc 0%, #eef5fb 100%);
-      border: 1px solid #dbeafe;
-      border-radius: 14px;
-      padding: 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 11px 12px;
       font-size: 11.5px;
       color: var(--muted);
       line-height: 1.45;
@@ -566,22 +558,60 @@
     /* ==================== MAIN CONTENT SHELL ==================== */
     .main-shell {
       margin-top: var(--header-h);
-      margin-left: calc(var(--sidebar-w) + 12px);
+      margin-left: var(--sidebar-w);
       min-height: calc(100vh - var(--header-h));
       display: flex;
       flex-direction: column;
+      background: #ffffff;
       transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .main-shell.sidebar-collapsed {
-      margin-left: calc(var(--sidebar-collapsed-w) + 12px);
+      margin-left: var(--sidebar-collapsed-w);
     }
 
     .content-area {
       flex: 1;
-      padding: 20px 22px 22px 10px;
-      max-width: 1460px;
+      padding: 22px 28px 28px;
+      max-width: 1380px;
       width: 100%;
       margin: 0 auto;
+    }
+
+    /* ==================== PASTEL HERO WELCOME BANNER ==================== */
+    .hero-welcome-wrap {
+      background: linear-gradient(120deg, #dbeafe 0%, #eef2ff 45%, #ffedd5 100%);
+      border: 1px solid #eef0f4;
+      border-radius: 20px;
+      padding: 22px 24px 18px;
+      margin-bottom: 20px;
+    }
+    .hero-greeting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .hero-greeting-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0;
+    }
+    .hero-greeting-sub {
+      font-size: 12.5px;
+      color: #4b5563;
+      margin-top: 2px;
+    }
+    .hero-welcome-wrap .stats-grid {
+      margin-bottom: 0;
+    }
+    .hero-welcome-wrap .stat-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
     @media (max-width: 860px) {
@@ -712,19 +742,20 @@
     }
     .meeting-card {
       background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border: 1px solid #eef0f4;
+      border-radius: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 2px 10px rgba(15, 76, 129, 0.04);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
       cursor: pointer;
     }
     .meeting-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(15, 76, 129, 0.10);
+      border-color: #c7d2fe;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
     }
     .meeting-card-top {
       display: flex;
@@ -876,10 +907,10 @@
       font-size: 12px;
     }
     .auth-footer {
-      color: rgba(255, 255, 255, 0.88);
+      color: #4b5563;
       text-align: center;
       font-size: 11.5px;
-      margin-top: 16px;
+      margin-top: 18px;
       line-height: 1.5;
     }
 
@@ -1108,6 +1139,150 @@
       60% { transform: scale(1.12); }
       100% { transform: scale(1); }
     }
+
+    /* ==================== DARK MODE ==================== */
+    body.dark-mode {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --primary-light: rgba(59, 130, 246, 0.14);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    body.dark-mode .topbar {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom-color: #1f2937;
+      color: var(--text);
+    }
+    body.dark-mode .brand-text h1 { color: #60a5fa; }
+    body.dark-mode .brand-text h2,
+    body.dark-mode .user-meta strong,
+    body.dark-mode .card-title,
+    body.dark-mode .hero-greeting-title,
+    body.dark-mode .meeting-card-title { color: #f8fafc; }
+    body.dark-mode .hamburger-btn,
+    body.dark-mode .user-pill {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.dark-mode .hamburger-btn:hover,
+    body.dark-mode .user-pill:hover { background: #334155; }
+    body.dark-mode .sidebar-nav {
+      background: #0f172a;
+      border-right-color: #1f2937;
+    }
+    body.dark-mode .nav-btn { color: #94a3b8; }
+    body.dark-mode .nav-icon-box { color: #94a3b8; }
+    body.dark-mode .nav-btn:hover {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    body.dark-mode .nav-btn:hover .nav-icon-box { color: #f8fafc; }
+    body.dark-mode .nav-btn.active {
+      background: rgba(37, 99, 235, 0.22);
+      color: #93c5fd;
+    }
+    body.dark-mode .nav-btn.active .nav-icon-box {
+      background: #1e293b;
+      color: #60a5fa;
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+    body.dark-mode .sidebar-status-box,
+    body.dark-mode .main-shell,
+    body.dark-mode .app-footer {
+      background: #0b1120;
+      border-color: #1f2937;
+      color: var(--muted);
+    }
+    body.dark-mode .status-dot-row,
+    body.dark-mode .app-footer strong { color: #e2e8f0; }
+    body.dark-mode .hero-welcome-wrap {
+      background: linear-gradient(125deg, #172554 0%, #1e1b4b 50%, #3b1d14 100%);
+      border-color: #1f2937;
+    }
+    body.dark-mode .hero-greeting-sub { color: #cbd5e1; }
+    body.dark-mode .hero-welcome-wrap .stat-card {
+      background: rgba(17, 24, 39, 0.78);
+      border-color: rgba(51, 65, 85, 0.7);
+    }
+    body.dark-mode .stat-card h3 { color: #f8fafc; }
+    body.dark-mode .auth-container {
+      background: linear-gradient(125deg, #0b1120 0%, #172554 50%, #1e1b4b 100%);
+    }
+    body.dark-mode .auth-footer { color: #94a3b8; }
+    body.dark-mode .card,
+    body.dark-mode .meeting-card,
+    body.dark-mode .modal-box,
+    body.dark-mode .auth-card {
+      background: #111827;
+      border-color: #1f2937;
+      color: var(--text);
+    }
+    body.dark-mode .meeting-summary-box,
+    body.dark-mode .meetings-empty {
+      background: #0f172a;
+      border-color: #1f2937;
+      color: #cbd5e1;
+    }
+    body.dark-mode .form-control,
+    body.dark-mode .page-btn {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    body.dark-mode .btn-outline {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.dark-mode .btn-outline:hover { background: #334155; }
+    body.dark-mode th {
+      background: #1e293b;
+      color: #93c5fd;
+    }
+    body.dark-mode td { border-bottom-color: #1f2937; }
+    body.dark-mode tr:hover td { background: #172033; }
+    body.dark-mode .loading-box {
+      background: #111827;
+      color: #f8fafc;
+      border: 1px solid #1f2937;
+    }
+    body.dark-mode .loading-title { color: #f8fafc; }
+    body.dark-mode .auth-header h2,
+    body.dark-mode .auth-header h3 { color: #93c5fd; }
+    body.dark-mode .tag-office {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+    body.dark-mode .detail-title,
+    body.dark-mode .detail-section-label { color: #f8fafc !important; }
+    body.dark-mode .detail-info-box,
+    body.dark-mode .detail-summary-box {
+      background: #0f172a !important;
+      border-color: #1f2937 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #mExistingDocList > div,
+    body.dark-mode #mDocFileList > div {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #mExistingDocList a { color: #93c5fd !important; }
+    body.dark-mode .swal2-popup {
+      background: #111827 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #1f2937;
+    }
+    body.dark-mode .swal2-title,
+    body.dark-mode .swal2-html-container { color: #e2e8f0 !important; }
+    @media print {
+      body.dark-mode { background: #ffffff !important; color: #0f172a !important; }
+    }
   </style>
 </head>
 <body>
@@ -1129,7 +1304,7 @@
   <div id="authScreen" class="auth-container">
     <div class="auth-card">
       <div class="auth-header">
-        <div class="logo-circle" id="authLogoBox">MoEYS</div>
+        <div class="logo-circle" id="authLogoBox" style="cursor:pointer;" onclick="switchAuthTab('login')" title="ត្រឡប់ទៅផ្ទាំងដំបូង">MoEYS</div>
         <h2 class="moul">ក្រសួងអប់រំ យុវជន និងកីឡា</h2>
         <h3>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</h3>
         <p>ប្រព័ន្ធតាមដានការប្រជុំ</p>
@@ -1275,7 +1450,7 @@
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
-        <div class="brand">
+        <div class="brand" style="cursor:pointer;" onclick="goHome()" title="ត្រឡប់ទៅទំព័រដើម">
           <div class="brand-logo" id="topLogoBox">MoEYS</div>
           <div class="brand-text">
             <h1 class="moul">ក្រសួងអប់រំ យុវជន និងកីឡា</h1>
@@ -1285,6 +1460,7 @@
       </div>
 
       <div class="user-area">
+        <button type="button" id="btnThemeToggle" class="hamburger-btn" onclick="toggleDarkMode()" title="ប្តូរពន្លឺ / ងងឹត (Dark Mode)">🌙</button>
         <div class="user-pill" onclick="switchMainTab('profile')" title="កែប្រែព័ត៌មានផ្ទាល់ខ្លួន">
           <div class="avatar-sm" id="topAvatar">U</div>
           <div class="user-meta">
@@ -1343,18 +1519,26 @@
     <div class="main-shell" id="mainShell">
       <main class="content-area">
         <div id="tabMeetings">
-          <div class="stats-grid">
-            <div class="stat-card">
-              <span>ការប្រជុំសរុបទាំងអស់</span>
-              <h3 id="statTotal">0</h3>
+          <div class="hero-welcome-wrap">
+            <div class="hero-greeting-row">
+              <div>
+                <h2 class="hero-greeting-title" id="heroGreeting">សួស្តី!</h2>
+                <div class="hero-greeting-sub">ប្រព័ន្ធតាមដានការប្រជុំ និងអ្នកតំណាង — នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</div>
+              </div>
             </div>
-            <div class="stat-card">
-              <span>ការប្រជុំក្នុងខែនេះ</span>
-              <h3 id="statMonth" style="color:var(--success);">0</h3>
-            </div>
-            <div class="stat-card">
-              <span>ការប្រជុំរបស់ការិយាល័យអ្នក</span>
-              <h3 id="statMyOffice" style="color:var(--accent);">0</h3>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span>ការប្រជុំសរុបទាំងអស់</span>
+                <h3 id="statTotal">0</h3>
+              </div>
+              <div class="stat-card">
+                <span>ការប្រជុំក្នុងខែនេះ</span>
+                <h3 id="statMonth" style="color:var(--success);">0</h3>
+              </div>
+              <div class="stat-card">
+                <span>ការប្រជុំរបស់ការិយាល័យអ្នក</span>
+                <h3 id="statMyOffice" style="color:var(--accent);">0</h3>
+              </div>
             </div>
           </div>
 
@@ -1362,6 +1546,7 @@
             <div class="card-header">
               <div class="card-title">តារាងតាមដានការប្រជុំ និងអ្នកតំណាង</div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline" onclick="exportMeetingsCsv()">📊 ទាញយក Excel (CSV)</button>
                 <button type="button" class="btn btn-outline" onclick="printMeetingsList()">🖨️ បោះពុម្ពតារាង</button>
                 <button id="btnAddMeeting" class="btn btn-primary hidden" onclick="openMeetingModal()">+ កត់ត្រាការប្រជុំថ្មី</button>
               </div>
@@ -1666,6 +1851,24 @@
 
     const CACHE_KEY_DATA = 'moeys_ic_cached_data_v1';
     const CACHE_KEY_CFG = 'moeys_ic_cached_cfg_v1';
+    const THEME_CACHE_KEY = 'moeys_ic_theme_v1';
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.body.classList.toggle('dark-mode', isDark);
+      const btn = document.getElementById('btnThemeToggle');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleDarkMode() {
+      const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_CACHE_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    try {
+      applyTheme(localStorage.getItem(THEME_CACHE_KEY) || 'light');
+    } catch (e) {}
     const SESSION_META_KEY = 'moeys_ic_session_meta_v1';
     const AWAY_TIMEOUT_MS = 5 * 60 * 1000;  // 5 minutes after leaving/closing app
     const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes with no activity
@@ -1883,8 +2086,11 @@
                   localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
                   applyStartupBundle(bundle);
                 })
-                .withFailureHandler(() => {
+                .withFailureHandler(err => {
                   document.querySelector('.topbar')?.classList.remove('line-loading');
+                  if (err && /ផុតកំណត់|token|unauthorized/i.test(err.message || '')) {
+                    handleLogout();
+                  }
                 })
                 .getFastStartupData(parsed.username);
             }
@@ -2204,6 +2410,14 @@
       document.getElementById('topOffice').textContent = currentUser.office || '';
       document.getElementById('topRole').textContent = currentUser.role || 'User';
 
+      const heroGreeting = document.getElementById('heroGreeting');
+      if (heroGreeting) {
+        const hr = new Date().getHours();
+        const greet = hr < 12 ? 'អរុណសួស្តី' : (hr < 17 ? 'ទិវាសួស្តី' : 'សាយ័ណ្ហសួស្តី');
+        const icon = hr < 12 ? '☀️' : (hr < 17 ? '🌤️' : '🌙');
+        heroGreeting.textContent = `${greet}, ${currentUser.fullName || currentUser.username} ${icon}`;
+      }
+
       const initial = (currentUser.fullName || currentUser.username || 'U').charAt(0).toUpperCase();
       const avatarHtml = currentUser.avatarUrl ? `<img src="${currentUser.avatarUrl}" alt="Avatar">` : initial;
 
@@ -2219,7 +2433,11 @@
     }
 
     function handleLogout() {
+      if (google.script.run.logoutUser) {
+        google.script.run.withSuccessHandler(() => {}).withFailureHandler(() => {}).logoutUser();
+      }
       localStorage.removeItem('moeys_ic_user');
+      localStorage.removeItem('moeys_ic_token_v1');
       localStorage.removeItem(CACHE_KEY_DATA);
       localStorage.removeItem('moeys_ic_guest_data_v1');
       clearSessionMeta();
@@ -2229,6 +2447,12 @@
       currentUser = null;
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('authScreen').style.display = 'flex';
+    }
+
+    function goHome() {
+      switchMainTab('meetings');
+      goMeetingsPage(1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function switchMainTab(tab) {
@@ -2295,13 +2519,23 @@
       renderSelectedMeetingFiles();
     }
 
+    const MAX_TOTAL_UPLOAD_MB = 20;
+
     function handleMultiDocSelect(input) {
       if (!validateFileSizeLimit(input, MAX_DOC_UPLOAD_MB)) return;
       const incoming = Array.from(input.files || []);
-      incoming.forEach(file => {
+      let totalBytes = selectedMeetingFiles.reduce((sum, f) => sum + f.size, 0);
+
+      for (const file of incoming) {
         const exists = selectedMeetingFiles.some(f => f.name === file.name && f.size === file.size);
-        if (!exists) selectedMeetingFiles.push(file);
-      });
+        if (exists) continue;
+        if (totalBytes + file.size > MAX_TOTAL_UPLOAD_MB * 1024 * 1024) {
+          Swal.fire('ទំហំឯកសារសរុបធំពេក', `ទំហំឯកសារសរុបក្នុង ១ លើកមិនត្រូវលើសពី ${MAX_TOTAL_UPLOAD_MB}MB ទេ។`, 'warning');
+          break;
+        }
+        selectedMeetingFiles.push(file);
+        totalBytes += file.size;
+      }
       input.value = '';
       renderSelectedMeetingFiles();
     }
@@ -2593,6 +2827,53 @@
       });
     }
 
+    function exportMeetingsCsv() {
+      const filtered = getFilteredMeetings();
+      if (!filtered.length) {
+        Swal.fire('គ្មានទិន្នន័យ', 'មិនមានទិន្នន័យការប្រជុំសម្រាប់ទាញយកទេ។', 'info');
+        return;
+      }
+
+      const csvCell = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const docHeaderLines = [
+        [csvCell('ព្រះរាជាណាចក្រកម្ពុជា')],
+        [csvCell('ជាតិ សាសនា ព្រះមហាក្សត្រ')],
+        [csvCell('ក្រសួងអប់រំ យុវជន និងកីឡា')],
+        [csvCell('អគ្គលេខាធិការដ្ឋាន')],
+        [csvCell('នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន')],
+        [csvCell('របាយការណ៍តាមដានការប្រជុំ និងអ្នកតំណាង')],
+        ['']
+      ].map(r => r.join(','));
+
+      const headers = [
+        'ល.រ', 'ឈ្មោះការប្រជុំ', 'ប្រភេទ', 'ស្ថានភាព', 'កាលបរិច្ឆេទ',
+        'អ្នកចូលរួម / តំណាង', 'ការិយាល័យ', 'ស្ថាប័នពាក់ព័ន្ធ', 'សង្ខេបលទ្ធផល'
+      ];
+      const rows = filtered.map((m, idx) => [
+        idx + 1,
+        m.meetingName || '',
+        m.meetingType || '',
+        getMeetingStatus(m),
+        m.meetingDate || '',
+        m.participants || '',
+        m.roleDept || '',
+        m.organization || '',
+        m.summary || ''
+      ].map(csvCell).join(','));
+
+      const csvContent = '\uFEFF' + [...docHeaderLines, headers.map(csvCell).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `meetings_report_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showQuickToast('បានទាញយករបាយការណ៍ Excel (CSV)!', 'success');
+    }
+
     function buildPrintShell(titleText, bodyHtml) {
       return `
         <div class="print-motto">
@@ -2765,8 +3046,7 @@
       const startIdx = (meetingsPage - 1) * PAGE_SIZE;
       const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
-      grid.innerHTML = pageItems.map((m, idx) => {
-        const displayNum = startIdx + idx + 1;
+      grid.innerHTML = pageItems.map((m) => {
         const canEdit = role === 'admin' || (role === 'editor' && m.roleDept === currentUser.office);
         const docUrls = parseDocumentUrls(m.documentUrl);
         let docBtn = '<span style="color:#94a3b8; font-size:12px;">គ្មានឯកសារ</span>';
@@ -2778,8 +3058,10 @@
           ).join('')}</div>`;
         }
 
+        const isOngoing = getMeetingStatus(m) === 'ប្រជុំបន្ត';
         const editBtns = canEdit
-          ? `<button class="btn btn-outline btn-sm" onclick="openMeetingModal(${m.rowIndex})" title="កែប្រែ">✏️</button>
+          ? `${isOngoing ? `<button class="btn btn-outline btn-sm" onclick="continueMeeting(${m.rowIndex})" title="បន្ថែមកំណត់ត្រាប្រជុំបន្ត">🔄</button>` : ''}
+             <button class="btn btn-outline btn-sm" onclick="openMeetingModal(${m.rowIndex})" title="កែប្រែ">✏️</button>
              <button class="btn btn-danger btn-sm" onclick="handleDeleteMeeting(${m.rowIndex})" title="លុប">🗑️</button>`
           : '';
 
@@ -2787,7 +3069,6 @@
           <div class="meeting-card" onclick="openMeetingDetailModal(${m.rowIndex})" title="ចុចដើម្បីមើលលម្អិត">
             <div class="meeting-card-top">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="meeting-num">#${displayNum}</span>
                 <span class="meeting-type-badge">${escapeHtml(m.meetingType || '—')}</span>
                 ${renderStatusBadge(m)}
               </div>
@@ -2844,7 +3125,7 @@
 
       document.getElementById('meetingDetailBody').innerHTML = `
         <div style="display:flex; flex-direction:column; gap:10px; font-size:13.5px;">
-          <div style="font-size:16px; font-weight:700; color:var(--primary-dark); line-height:1.45;">
+          <div class="detail-title" style="font-size:16px; font-weight:700; color:var(--primary-dark); line-height:1.45;">
             ${escapeHtml(m.meetingName || '')}
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -2853,21 +3134,26 @@
             <span class="tag-office">${escapeHtml(m.roleDept || '—')}</span>
             <span class="meeting-date-text">📅 ${escapeHtml(m.meetingDate || '—')}</span>
           </div>
-          <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+          <div class="detail-info-box" style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
             <div><strong>អ្នកចូលរួម / តំណាង៖</strong> ${escapeHtml(m.participants || '—')}</div>
             <div><strong>ស្ថាប័នពាក់ព័ន្ធ៖</strong> ${escapeHtml(m.organization || '—')}</div>
             <div><strong>អ្នកកត់ត្រា៖</strong> ${escapeHtml(getMeetingRecorder(m))}</div>
             <div><strong>ឯកសារ៖</strong> ${docRow}</div>
           </div>
           <div>
-            <div style="font-weight:700; color:var(--primary-dark); margin-bottom:6px;">សង្ខេបលទ្ធផល៖</div>
-            <div style="background:#ffffff; border:1px solid var(--border); border-radius:12px; padding:12px; white-space:pre-wrap; line-height:1.6;">${escapeHtml(m.summary || 'គ្មាន')}</div>
+            <div class="detail-section-label" style="font-weight:700; color:var(--primary-dark); margin-bottom:6px;">សង្ខេបលទ្ធផល៖</div>
+            <div class="detail-summary-box" style="background:#ffffff; border:1px solid var(--border); border-radius:12px; padding:12px; white-space:pre-wrap; line-height:1.6;">${escapeHtml(m.summary || 'គ្មាន')}</div>
           </div>
         </div>
       `;
 
+      const role = currentUser ? (currentUser.role || '').toLowerCase() : '';
+      const canEdit = role === 'admin' || (role === 'editor' && m.roleDept === currentUser.office);
+      const isOngoing = getMeetingStatus(m) === 'ប្រជុំបន្ត';
+
       document.getElementById('meetingDetailFooter').innerHTML = `
         ${docUrls.map((u, idx) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" class="btn btn-outline">📄 ឯកសារ${docUrls.length > 1 ? ` ${idx + 1}` : ''}</a>`).join('')}
+        ${(canEdit && isOngoing) ? `<button type="button" class="btn btn-outline" onclick="closeMeetingDetailModal(); continueMeeting(${m.rowIndex})">🔄 បន្តប្រជុំ</button>` : ''}
         <button type="button" class="btn btn-outline" onclick="printMeeting(${m.rowIndex})">🖨️ បោះពុម្ព</button>
         <button type="button" class="btn btn-primary" onclick="closeMeetingDetailModal()">បិទ</button>
       `;
@@ -2877,6 +3163,21 @@
 
     function closeMeetingDetailModal() {
       document.getElementById('meetingDetailModal').style.display = 'none';
+    }
+
+    function continueMeeting(rowIndex) {
+      openMeetingModal(rowIndex);
+      const modal = document.getElementById('meetingModal');
+      if (!modal || modal.style.display === 'none') return;
+      document.getElementById('meetingModalTitle').textContent = 'បន្ថែមកំណត់ត្រាប្រជុំបន្ត';
+      const today = new Date().toISOString().slice(0, 10);
+      const sumEl = document.getElementById('mSummary');
+      const existing = (sumEl.value || '').trim();
+      sumEl.value = existing
+        ? `${existing}\n\n--- ប្រជុំបន្ត (${today}) ---\n`
+        : `--- ប្រជុំបន្ត (${today}) ---\n`;
+      sumEl.focus();
+      sumEl.setSelectionRange(sumEl.value.length, sumEl.value.length);
     }
 
     function openMeetingModal(rowIndex = null) {
@@ -3004,7 +3305,7 @@
       const hasFile = Boolean((payload.files && payload.files.length) || payload.fileData);
       showLoader(
         hasFile ? 'កំពុងផ្ទុកឡើងឯកសារ' : 'កំពុងរក្សាទុកព័ត៌មាន',
-        hasFile ? 'សូមកុំបិទផ្ទាំងនេះ...' : 'សូមរង់ចាំមួយភ្លែត...'
+        'សូមរង់ចាំមួយភ្លែត...'
       );
 
       const runner = google.script.run
@@ -3025,7 +3326,7 @@
                 organization: payload.organization,
                 summary: payload.summary,
                 status: payload.status,
-                documentUrl: payload.docLink || allMeetings[idx].documentUrl
+                documentUrl: hasFile ? (payload.docLink || allMeetings[idx].documentUrl) : payload.docLink
               };
             }
           } else {

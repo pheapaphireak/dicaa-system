@@ -73,12 +73,27 @@
     adminUsers: []
   };
 
+  const TOKEN_CACHE_KEY = 'moeys_ic_token_v1';
+
+  function getSessionToken() {
+    try { return localStorage.getItem(TOKEN_CACHE_KEY) || ''; } catch (_) { return ''; }
+  }
+
+  function setSessionToken(token) {
+    try {
+      if (token) localStorage.setItem(TOKEN_CACHE_KEY, token);
+      else localStorage.removeItem(TOKEN_CACHE_KEY);
+    } catch (_) {}
+  }
+
   async function requestGet(paramsObj) {
     const webAppUrl = await getWebAppUrl();
     if (!webAppUrl || webAppUrl.includes('YOUR_WEB_APP_URL_HERE')) {
       throw new Error('សូមដាក់ Web App URL (/exec) ពិតរបស់អ្នកក្នុង WEB_APP_URL ជាមុនសិន។');
     }
-    const qs = new URLSearchParams(paramsObj).toString();
+    const token = getSessionToken();
+    const fullParams = token ? { ...paramsObj, token } : paramsObj;
+    const qs = new URLSearchParams(fullParams).toString();
     const res = await fetch(`${webAppUrl}?${qs}`);
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Failed to fetch from Sheet');
@@ -90,10 +105,11 @@
     if (!webAppUrl || webAppUrl.includes('YOUR_WEB_APP_URL_HERE')) {
       throw new Error('សូមដាក់ Web App URL (/exec) ពិតរបស់អ្នកក្នុង WEB_APP_URL ជាមុនសិន។');
     }
+    const token = getSessionToken();
     const res = await fetch(webAppUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, data: payload })
+      body: JSON.stringify({ action, token, data: payload })
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Failed to write to Sheet');
@@ -124,8 +140,21 @@
 
       loginUser(username, password) {
         requestPost('loginUser', { username, password })
-          .then(res => onSuccess && onSuccess(res.user))
+          .then(res => {
+            const token = res.token || (res.user && res.user.sessionToken) || '';
+            if (token) setSessionToken(token);
+            onSuccess && onSuccess(res.user);
+          })
           .catch(err => onFailure && onFailure(err));
+      },
+
+      logoutUser() {
+        const token = getSessionToken();
+        setSessionToken('');
+        if (token) {
+          requestPost('logoutUser', { token }).catch(() => {});
+        }
+        onSuccess && onSuccess();
       },
 
       getFastStartupData(username) {
@@ -209,7 +238,11 @@
 
       registerUser(payload) {
         requestPost('registerUser', payload)
-          .then(res => onSuccess && onSuccess(res.user))
+          .then(res => {
+            const token = res.token || (res.user && res.user.sessionToken) || '';
+            if (token) setSessionToken(token);
+            onSuccess && onSuccess(res.user);
+          })
           .catch(err => onFailure && onFailure(err));
       },
 
