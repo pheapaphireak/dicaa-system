@@ -1853,6 +1853,18 @@
     const CACHE_KEY_CFG = 'moeys_ic_cached_cfg_v1';
     const THEME_CACHE_KEY = 'moeys_ic_theme_v1';
 
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        try {
+          if (key !== CACHE_KEY_DATA) localStorage.removeItem(CACHE_KEY_DATA);
+          if (key !== CACHE_KEY_CFG) localStorage.removeItem(CACHE_KEY_CFG);
+          localStorage.setItem(key, value);
+        } catch (_) {}
+      }
+    }
+
     function applyTheme(theme) {
       const isDark = theme === 'dark';
       document.body.classList.toggle('dark-mode', isDark);
@@ -2083,7 +2095,7 @@
               google.script.run
                 .withSuccessHandler(bundle => {
                   document.querySelector('.topbar')?.classList.remove('line-loading');
-                  localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
+                  safeStorageSet(CACHE_KEY_DATA, JSON.stringify(bundle));
                   applyStartupBundle(bundle);
                 })
                 .withFailureHandler(err => {
@@ -2103,7 +2115,7 @@
       // Avoid competing with getFastStartupData when config is already cached
       if (!startedLoggedIn || !hasCachedCfg) {
         google.script.run.withSuccessHandler(cfg => {
-          localStorage.setItem(CACHE_KEY_CFG, JSON.stringify(cfg));
+          safeStorageSet(CACHE_KEY_CFG, JSON.stringify(cfg));
           applyPublicConfig(cfg);
         }).getPublicConfig();
       }
@@ -2345,7 +2357,7 @@
 
     function enterApp(user) {
       currentUser = user;
-      localStorage.setItem('moeys_ic_user', JSON.stringify({ username: user.username }));
+      safeStorageSet('moeys_ic_user', JSON.stringify({ username: user.username }));
 
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'flex';
@@ -2359,7 +2371,7 @@
 
       hideLoader();
       if (user._startupBundle) {
-        localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(user._startupBundle));
+        safeStorageSet(CACHE_KEY_DATA, JSON.stringify(user._startupBundle));
         applyStartupBundle(user._startupBundle);
         return;
       }
@@ -2375,7 +2387,7 @@
       google.script.run
         .withSuccessHandler(bundle => {
           document.querySelector('.topbar')?.classList.remove('line-loading');
-          localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
+          safeStorageSet(CACHE_KEY_DATA, JSON.stringify(bundle));
           applyStartupBundle(bundle);
         })
         .withFailureHandler(() => {
@@ -2616,11 +2628,11 @@
           saveLocalUserPosition(payload.username, savedPosition);
           currentUser = { ...currentUser, ...(updated || {}), position: savedPosition };
           try {
-            localStorage.setItem('moeys_ic_user', JSON.stringify(currentUser));
+            safeStorageSet('moeys_ic_user', JSON.stringify({ username: currentUser.username }));
             const cached = JSON.parse(localStorage.getItem(CACHE_KEY_DATA) || 'null');
             if (cached && cached.profile) {
               cached.profile = currentUser;
-              localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(cached));
+              safeStorageSet(CACHE_KEY_DATA, JSON.stringify(cached));
             }
           } catch (e) {}
           syncUserHeaderAndProfile();
@@ -2687,7 +2699,7 @@
           cached.records = allMeetings;
           cached.offices = allOffices;
           cached.meetingTypes = allMeetingTypes;
-          localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(cached));
+          safeStorageSet(CACHE_KEY_DATA, JSON.stringify(cached));
         }
       } catch (e) {}
     }
