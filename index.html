@@ -365,14 +365,14 @@
       background: #f9fafb;
       border: 1px solid #e5e7eb;
       padding: 4px 12px 4px 5px;
-      border-radius: 999px;
+      border-radius: 12px;
       cursor: pointer;
       transition: 0.2s;
     }
     .user-pill:hover { background: #f3f4f6; }
     .avatar-sm {
-      width: 32px; height: 32px;
-      border-radius: 50%;
+      width: 30px; height: 40px;
+      border-radius: 6px;
       background: var(--primary-light);
       color: var(--primary-dark);
       font-weight: 700;
@@ -482,27 +482,40 @@
       box-shadow: none;
     }
     .nav-btn.active {
-      background: #eef2ff;
-      color: #1e3a8a;
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.12) 0%, rgba(99, 102, 241, 0.05) 100%);
+      color: #1e40af;
       font-weight: 700;
-      box-shadow: none;
       transform: none;
-    }
-    .sidebar-nav.collapsed .nav-btn.active {
-      transform: none;
-    }
-    .nav-btn.active::before {
-      display: none;
     }
     .nav-btn.active .nav-icon-box {
       background: #ffffff;
       color: #2563eb;
       border: 1px solid #dbeafe;
-      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.1);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.16);
+    }
+    .sidebar-nav.collapsed .nav-badge {
+      display: none;
+    }
+    .nav-badge {
+      margin-left: auto;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    .nav-btn.active .nav-badge {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    body.dark-mode .nav-badge {
+      background: rgba(96, 165, 250, 0.2);
+      color: #93c5fd;
     }
 
     .sidebar-status-box {
-      margin-top: auto;
+      margin-top: 8px;
       background: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 12px;
@@ -945,8 +958,8 @@
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .profile-avatar-preview {
-      width: 86px; height: 86px;
-      border-radius: 50%;
+      width: 120px; height: 160px;
+      border-radius: 10px;
       background: var(--primary-light);
       border: 3px solid var(--primary);
       display: flex; align-items: center; justify-content: center;
@@ -1070,7 +1083,94 @@
       }
     }
 
+    .nav-btn.nav-logout {
+      margin-top: auto;
+      color: #dc2626;
+    }
+    .nav-btn.nav-logout .nav-icon-box {
+      color: #dc2626;
+      background: #fef2f2;
+    }
+    .nav-btn.nav-logout:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .nav-btn.nav-logout:hover .nav-icon-box {
+      color: #b91c1c;
+    }
+    body.dark-mode .nav-btn.nav-logout {
+      color: #f87171;
+    }
+    body.dark-mode .nav-btn.nav-logout .nav-icon-box {
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+    }
+    body.dark-mode .nav-btn.nav-logout:hover {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+
     .hidden { display: none !important; }
+    .swal2-container.swal2-backdrop-show {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.45) !important;
+    }
+    .swal2-popup {
+      width: 390px !important;
+      max-width: 92vw !important;
+      border-radius: 22px !important;
+      font-family: 'Battambang', 'Plus Jakarta Sans', sans-serif !important;
+      padding: 26px 24px 22px !important;
+      border: 1px solid rgba(226, 232, 240, 0.9) !important;
+      box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.25) !important;
+    }
+    .swal2-icon:not(.no-border-swal-icon) {
+      margin: 4px auto 10px !important;
+      transform: scale(0.86);
+    }
+    .swal2-title {
+      font-size: 1.22rem !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      padding: 4px 0 0 !important;
+    }
+    .swal2-html-container {
+      font-size: 0.92rem !important;
+      color: #475569 !important;
+      line-height: 1.6 !important;
+      margin: 8px 0 0 !important;
+    }
+    .swal2-actions {
+      margin-top: 20px !important;
+      gap: 10px !important;
+    }
+    .swal2-confirm {
+      background: linear-gradient(135deg, #0f4c81 0%, #2563eb 100%) !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 12px !important;
+      font-weight: 700 !important;
+      font-size: 14px !important;
+      padding: 10px 28px !important;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28) !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .swal2-confirm:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36) !important;
+    }
+    .swal2-confirm:focus {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25) !important;
+    }
+    .swal2-cancel {
+      border-radius: 12px !important;
+      font-weight: 600 !important;
+      font-size: 14px !important;
+      padding: 10px 22px !important;
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+    }
     .swal2-icon.no-border-swal-icon {
       border: none !important;
       background: transparent !important;
@@ -1276,10 +1376,15 @@
     body.dark-mode .swal2-popup {
       background: #111827 !important;
       color: #f1f5f9 !important;
-      border: 1px solid #1f2937;
+      border: 1px solid #1f2937 !important;
+      box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.65) !important;
     }
-    body.dark-mode .swal2-title,
-    body.dark-mode .swal2-html-container { color: #e2e8f0 !important; }
+    body.dark-mode .swal2-title { color: #f8fafc !important; }
+    body.dark-mode .swal2-html-container { color: #cbd5e1 !important; }
+    body.dark-mode .swal2-cancel {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
     @media print {
       body.dark-mode { background: #ffffff !important; color: #0f172a !important; }
     }
@@ -1468,7 +1573,6 @@
             <span id="topOffice">ការិយាល័យ</span> • <span class="badge-role" id="topRole">User</span>
           </div>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="handleLogout()">ចាកចេញ</button>
       </div>
     </header>
 
@@ -1485,6 +1589,7 @@
           </svg>
         </span>
         <span class="nav-label">បញ្ជីតាមដានការប្រជុំ</span>
+        <span class="nav-badge" id="navMeetingCount">0</span>
       </button>
 
       <button class="nav-btn" id="navProfile" onclick="switchMainTab('profile')" title="គណនីផ្ទាល់ខ្លួន">
@@ -1497,23 +1602,39 @@
         <span class="nav-label">គណនីផ្ទាល់ខ្លួន</span>
       </button>
 
-      <button class="nav-btn hidden" id="navAdmin" onclick="switchMainTab('admin')" title="គ្រប់គ្រងគណនី & Backup">
+      <button class="nav-btn hidden" id="navAdmin" onclick="switchMainTab('admin')" title="គ្រប់គ្រងគណនីអ្នកប្រើប្រាស់">
         <span class="nav-icon-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
           </svg>
         </span>
-        <span class="nav-label">គ្រប់គ្រងគណនី & Backup</span>
+        <span class="nav-label">គ្រប់គ្រងគណនីអ្នកប្រើប្រាស់</span>
       </button>
 
-      <div class="sidebar-status-box">
-        <div class="status-dot-row">
-          <span class="status-dot"></span>
-          <span>ប្រព័ន្ធកំពុងដំណើរការ</span>
-        </div>
-        <div>នាយកដ្ឋានសហប្រតិបត្តិការអន្តរជាតិ និងកិច្ចការអាស៊ាន</div>
-      </div>
+      <button class="nav-btn hidden" id="navBackup" onclick="switchMainTab('backup')" title="បម្រុងទុកទិន្នន័យ (Backup)">
+        <span class="nav-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+        </span>
+        <span class="nav-label">បម្រុងទុកទិន្នន័យ (Backup)</span>
+      </button>
+
+      <button class="nav-btn nav-logout" onclick="handleLogout()" title="ចាកចេញពីប្រព័ន្ធ">
+        <span class="nav-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </span>
+        <span class="nav-label">ចាកចេញពីប្រព័ន្ធ</span>
+      </button>
     </aside>
 
     <div class="main-shell" id="mainShell">
@@ -1666,8 +1787,6 @@
             <div class="card-header">
               <div class="card-title">គ្រប់គ្រងគណនីអ្នកប្រើប្រាស់</div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-outline btn-sm" onclick="handleManualBackup()">💾 Backup ឥឡូវនេះ</button>
-                <button class="btn btn-outline btn-sm" onclick="handleSetupAutoBackup()">⏰ កំណត់ Auto-Backup រៀងរាល់ថ្ងៃសុក្រ</button>
                 <button class="btn btn-primary btn-sm" onclick="openAdminCreateUserModal()">+ បង្កើតគណនីថ្មី</button>
               </div>
             </div>
@@ -1689,6 +1808,21 @@
               </table>
             </div>
             <div id="adminUsersPagination" class="pagination-bar"></div>
+          </div>
+        </div>
+
+        <div id="tabBackup" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">បម្រុងទុកទិន្នន័យ (Backup)</div>
+            </div>
+            <p class="text-muted" style="margin-bottom:16px; line-height:1.6;">
+              រក្សាទុកទិន្នន័យកំណត់ត្រាការប្រជុំ និងគណនីអ្នកប្រើប្រាស់ទៅកាន់ Google Drive ដោយដៃ ឬកំណត់ការបម្រុងទុកដោយស្វ័យប្រវត្តិប្រចាំសប្តាហ៍។
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="handleManualBackup()">💾 Backup ឥឡូវនេះ</button>
+              <button class="btn btn-outline" onclick="handleSetupAutoBackup()">⏰ កំណត់ Auto-Backup រៀងរាល់ថ្ងៃសុក្រ</button>
+            </div>
           </div>
         </div>
       </main>
@@ -1928,7 +2062,20 @@
       const msg = reason === 'away'
         ? 'អ្នកបានចាកចេញពីកម្មវិធីលើសពី ៥ នាទី។ សូមចូលប្រព័ន្ធម្តងទៀត។'
         : 'គណនីត្រូវបានចាកចេញដោយស្វ័យប្រវត្តិ ដោយសារមិនមានសកម្មភាពរយៈពេល ១០ នាទី។';
-      Swal.fire('ផុតសុពលភាពការចូលប្រើ', msg, 'info');
+      Swal.fire({
+        title: 'ផុតសុពលភាពការចូលប្រើ',
+        text: msg,
+        iconHtml: `<svg width="68" height="68" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="28" fill="#eef5fb" stroke="#0f4c81" stroke-width="2.5"/>
+          <path d="M32 18v14l9 5" stroke="#0f4c81" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="48" cy="48" r="11" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5"/>
+          <path d="M48 43v5.5M48 52h.01" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`,
+        customClass: { icon: 'no-border-swal-icon' },
+        confirmButtonText: 'ចូលប្រព័ន្ធម្តងទៀត',
+        confirmButtonColor: '#0f4c81',
+        backdrop: 'rgba(15, 23, 42, 0.55)'
+      });
     }
 
     function resetIdleTimer() {
@@ -2157,6 +2304,7 @@
       const role = (currentUser.role || '').toLowerCase();
       document.getElementById('btnAddMeeting').classList.toggle('hidden', role !== 'admin' && role !== 'editor');
       document.getElementById('navAdmin').classList.toggle('hidden', role !== 'admin');
+      document.getElementById('navBackup').classList.toggle('hidden', role !== 'admin');
       if (role === 'admin' && bundle.adminUsers) {
         renderAdminUsersTable(bundle.adminUsers);
       }
@@ -2368,6 +2516,7 @@
       const role = (user.role || '').toLowerCase();
       document.getElementById('btnAddMeeting').classList.toggle('hidden', role !== 'admin' && role !== 'editor');
       document.getElementById('navAdmin').classList.toggle('hidden', role !== 'admin');
+      document.getElementById('navBackup').classList.toggle('hidden', role !== 'admin');
 
       hideLoader();
       if (user._startupBundle) {
@@ -2472,10 +2621,12 @@
       document.getElementById('tabMeetings').classList.toggle('hidden', tab !== 'meetings');
       document.getElementById('tabProfile').classList.toggle('hidden', tab !== 'profile');
       document.getElementById('tabAdmin').classList.toggle('hidden', tab !== 'admin');
+      document.getElementById('tabBackup').classList.toggle('hidden', tab !== 'backup');
 
       document.getElementById('navMeetings').classList.toggle('active', tab === 'meetings');
       document.getElementById('navProfile').classList.toggle('active', tab === 'profile');
       document.getElementById('navAdmin').classList.toggle('active', tab === 'admin');
+      document.getElementById('navBackup').classList.toggle('active', tab === 'backup');
 
       if (window.innerWidth <= 860) {
         document.getElementById('sidebarNav').classList.remove('mobile-open');
@@ -2738,10 +2889,39 @@
         .getMeetingData(currentUser ? currentUser.username : '');
     }
 
+    function isMeetingInCurrentMonth(rawDate, now = new Date()) {
+      const s = String(rawDate || '').trim();
+      if (!s) return false;
+      const targetYear = now.getFullYear();
+      const targetMonth = now.getMonth() + 1;
+
+      let match = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (match) {
+        return Number(match[1]) === targetYear && Number(match[2]) === targetMonth;
+      }
+
+      match = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (match) {
+        const first = Number(match[1]);
+        const second = Number(match[2]);
+        const year = Number(match[3]);
+        const month = second <= 12 ? second : first;
+        return year === targetYear && month === targetMonth;
+      }
+
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        return parsed.getFullYear() === targetYear && (parsed.getMonth() + 1) === targetMonth;
+      }
+      return false;
+    }
+
     function updateStats() {
       document.getElementById('statTotal').textContent = allMeetings.length;
-      const nowPrefix = new Date().toISOString().slice(0, 7);
-      const monthCount = allMeetings.filter(m => (m.meetingDate || '').startsWith(nowPrefix)).length;
+      const navCount = document.getElementById('navMeetingCount');
+      if (navCount) navCount.textContent = allMeetings.length;
+      const now = new Date();
+      const monthCount = allMeetings.filter(m => isMeetingInCurrentMonth(m.meetingDate, now)).length;
       const officeCount = (currentUser && currentUser.office)
         ? allMeetings.filter(m => m.roleDept === currentUser.office).length
         : 0;
